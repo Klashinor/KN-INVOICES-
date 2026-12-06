@@ -317,6 +317,35 @@
     </div>
   </div>
 
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-analytics.js";
+    import { getFirestore } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "MY_API_KEY",
+      authDomain: "kn-invoices.firebaseapp.com",
+      projectId: "kn-invoices",
+      storageBucket: "kn-invoices.firebasestorage.app",
+      messagingSenderId: "101738348942",
+      appId: "1:101738348942:web:5a13282cd38f07d5cb24df",
+      measurementId: "G-Z31DF09GEV"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    let analytics = null;
+    try {
+      analytics = getAnalytics(app);
+    } catch (e) {
+      // Analytics قد لا يعمل محلياً أو في بيئات مقيدة
+    }
+
+    window.firebaseApp = app;
+    window.firebaseDb = db;
+    window.firebaseAnalytics = analytics;
+  </script>
+
   <script>
     let rawRows = [];
     let generatedInvoices = [];
