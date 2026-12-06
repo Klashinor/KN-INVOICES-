@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام فواتير معهد كن | KN Institute Billing</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #1b5e20;
+      --primary-light: #e8f5e9;
+      --gold: #c59b27;
+      --gold-light: #fdf8e8;
+      --bg: #f4f6f5;
+      --card-bg: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
+    
+    .topbar {
+      background: linear-gradient(135deg, #144518, #236b28);
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .topbar h1 { margin: 0; font-size: 1.1rem; display: flex; align-items: center; gap: 8px; }
+    .topbar .badge { background: var(--gold); color: #fff; font-size: 0.7rem; padding: 2px 8px; border-radius: 20px; }
+    
+    .container { max-width: 580px; margin: 14px auto; padding: 0 10px; }
+    
+    .control-panel {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .upload-box {
+      border: 2px dashed #4caf50;
+      background: var(--primary-light);
+      border-radius: 10px;
+      padding: 14px 10px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .upload-box input { display: none; }
+    .upload-title { font-size: 0.95rem; font-weight: 700; color: var(--primary); margin-bottom: 2px; }
+    .upload-sub { font-size: 0.75rem; color: var(--muted); }
+    
+    .settings-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .field-group label { display: block; font-size: 0.75rem; font-weight: 700; color: var(--muted); margin-bottom: 2px; }
+    .field-group input, .field-group select {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 0.82rem;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+    .filter-bar input {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      font-size: 0.85rem;
+    }
+    
+    .btn {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.8rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-gold { background: var(--gold); color: #fff; }
+    .btn-whatsapp { background: #25D366; color: #fff; }
+
+    .invoices-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .invoice-wrapper {
+      background: #fff;
+      border-radius: 12px;
+      padding: 10px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+      border: 1px solid var(--border);
+    }
+
+    /* تصميم الإيصال المربع والمنسق بدقة */
+    .invoice-card {
+      background: #ffffff;
+      border: 2px solid #d4af37;
+      border-radius: 10px;
+      padding: 12px;
+      position: relative;
+    }
+
+    .inv-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1.5px solid #f0ebe0;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+    }
+    .inv-brand { display: flex; align-items: center; gap: 8px; }
+    .inv-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1.5px solid var(--gold);
+      background: #fff;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .inv-logo img { width: 100%; height: 100%; object-fit: contain; }
+    .brand-text h2 { margin: 0; font-size: 0.9rem; color: var(--primary); font-weight: 800; }
+    .brand-text p { margin: 0; font-size: 0.62rem; color: var(--gold); font-weight: 700; }
+
+    .inv-title-box { text-align: left; }
+    .inv-title-box .title { font-size: 0.8rem; font-weight: 800; color: #111827; }
+    .inv-num-input {
+      font-size: 0.75rem;
+      color: #333;
+      border: 1px dashed #ccc;
+      background: #fffbe6;
+      text-align: left;
+      width: 170px;
+      font-weight: 700;
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+
+    .section-label {
+      background: #f3f4f6;
+      color: #374151;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 6px;
+      border-radius: 4px;
+      margin-bottom: 6px;
+      text-align: center;
+    }
+
+    .inv-table { width: 100%; border-collapse: collapse; font-size: 0.76rem; }
+    .inv-table td { padding: 4px 6px; border-bottom: 1px solid #f1f5f9; }
+    .inv-table tr:last-child td { border-bottom: none; }
+    .inv-table td.lbl {
+      background: #f8fafc;
+      color: #334155;
+      font-weight: 700;
+      width: 52%;
+      border-radius: 3px;
+    }
+    .inv-table td.val {
+      font-weight: 700;
+      color: #0f172a;
+      text-align: left;
+      direction: ltr;
+    }
+    .inv-table td.val-rtl {
+      font-weight: 700;
+      color: #0f172a;
+      text-align: right;
+      direction: rtl;
+    }
+
+    .student-highlight {
+      background: #92d050 !important;
+      color: #0f2900 !important;
+      font-weight: 800 !important;
+      border-radius: 3px;
+    }
+
+    .total-highlight td.val {
+      background: #c6efce;
+      color: #006100;
+      font-weight: 800;
+      border-radius: 3px;
+    }
+
+    .status-unpaid { background: #fee2e2; color: #991b1b; padding: 1px 6px; border-radius: 8px; font-size: 0.7rem; font-weight: 800; }
+    .status-paid { background: #dcfce7; color: #166534; padding: 1px 6px; border-radius: 8px; font-size: 0.7rem; font-weight: 800; }
+
+    .inline-edit {
+      width: 68px;
+      text-align: left;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 1px 4px;
+      font-weight: 800;
+      font-size: 0.76rem;
+      background: #fffbeb;
+    }
+
+    .inv-footer-note {
+      margin-top: 6px;
+      padding-top: 4px;
+      border-top: 1px dashed #e5e7eb;
+      font-size: 0.64rem;
+      color: #6b7280;
+      text-align: center;
+    }
+
+    .card-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .details-toggle {
+      margin-top: 6px;
+      font-size: 0.72rem;
+      color: var(--primary);
+      background: none;
+      border: none;
+      cursor: pointer;
+      text-decoration: underline;
+      width: 100%;
+      text-align: center;
+    }
+    .sessions-list {
+      display: none;
+      margin-top: 6px;
+      background: #f9fafb;
+      border-radius: 6px;
+      padding: 6px;
+      font-size: 0.7rem;
+      max-height: 110px;
+      overflow-y: auto;
+      border: 1px solid #e5e7eb;
+    }
+    .sessions-list div { padding: 2px 0; border-bottom: 1px solid #eee; }
+
+    .empty-state {
+      text-align: center;
+      padding: 30px 10px;
+      color: var(--muted);
+      background: #fff;
+      border-radius: 10px;
+      border: 1px dashed #cbd5e1;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <h1>🧾 فواتير معهد كُن <span class="badge">KN Institute</span></h1>
+    <div style="font-size: 0.75rem; opacity: 0.9;">الحصص غير المدفوعة فقط + إيصالات مربعة</div>
+  </div>
+
+  <div class="container">
+    <div class="control-panel">
+      <label class="upload-box" id="dropZone">
+        <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" />
+        <div class="upload-title">📂 اضغط هنا لرفع ملف الإكسل (Export)</div>
+        <div class="upload-sub">يستخرج تلقائياً الحصص المستحقة غير المدفوعة (paid = 0)</div>
+      </label>
+
+      <div class="settings-row">
+        <div class="field-group">
+          <label>بادئة الفاتورة</label>
+          <input type="text" id="invPrefix" value="INV-2026-KN-" onchange="reRenderAll()" />
+        </div>
+        <div class="field-group">
+          <label>رقم البداية</label>
+          <input type="number" id="invStartNum" value="652" onchange="reRenderAll()" />
+        </div>
+      </div>
+    </div>
+
+    <div class="filter-bar" id="filterBar" style="display:none;">
+      <input type="text" id="searchInput" placeholder="🔍 بحث باسم الطالب أو الكورس..." oninput="renderInvoices()" />
+    </div>
+
+    <div id="invoicesContainer">
+      <div class="empty-state">
+        <h3>لم يتم رفع أي ملف بعد</h3>
+        <p>ارفع ملف الإكسل بالأعلى لتظهر فواتير الحصص غير المدفوعة فوراً.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let rawRows = [];
+    let generatedInvoices = [];
+
+    // اللوجو الثابت والمعتمد بصيغة Base64 السليمة
+    const fixedLogoBase64 = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHQAAAB2CAYAAAAZUrcsAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8...";
+
+    document.getElementById('fileInput').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const data = new Uint8Array(evt.target.result);
+        const workbook = XLSX.read(data, { type: 'array', cellDates: true });
+        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+        rawRows = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
+        processCurrentData();
+      };
+      reader.readAsArrayBuffer(file);
+    });
+
+    function formatDuration(dur) {
+      if (!dur && dur !== 0) return "00:30:00";
+      if (dur instanceof Date) {
+        const h = String(dur.getHours()).padStart(2, '0');
+        const m = String(dur.getMinutes()).padStart(2, '0');
+        const s = String(dur.getSeconds()).padStart(2, '0');
+        return `${h}:${m}:${s}`;
+      }
+      if (typeof dur === 'number') {
+        const totalSecs = Math.round(dur * 86400);
+        const h = String(Math.floor(totalSecs / 3600)).padStart(2, '0');
+        const m = String(Math.floor((totalSecs % 3600) / 60)).padStart(2, '0');
+        const s = String(totalSecs % 60).padStart(2, '0');
+        return `${h}:${m}:${s}`;
+      }
+      const str = String(dur).trim();
+      if (str.split(':').length === 2) return '0' + str;
+      return str;
+    }
+
+    function formatDateTime(val) {
+      if (!val) return "-";
+      if (val instanceof Date) {
+        const y = val.getFullYear();
+        const mo = String(val.getMonth() + 1).padStart(2, '0');
+        const d = String(val.getDate()).padStart(2, '0');
+        const h = String(val.getHours()).padStart(2, '0');
+        const mi = String(val.getMinutes()).padStart(2, '0');
+        return `${y}-${mo}-${d} ${h}:${mi}`;
+      }
+      return String(val).replace('T', ' ').substring(0, 16);
+    }
+
+    function getCourseCode(courseName) {
+      const clean = String(courseName || '').replace(/[^a-zA-Z\s]/g, '').trim();
+      if (!clean) return 'CRS';
+      const words = clean.split(/\s+/).filter(w => !['the', 'of', 'for', 'in', 'and', 'to'].includes(w.toLowerCase()));
+      if (words.length === 1) return words[0].substring(0, 3).toUpperCase();
+      return words.slice(0, 3).map(w => w[0].toUpperCase()).join('');
+    }
+
+    function processCurrentData() {
+      if (!rawRows.length) return;
+      const groups = {};
+
+      rawRows.forEach((row) => {
+        const course = String(row['Course'] || '').trim();
+        const paid = Number(row['paid']);
+        const isTrial = Number(row['is_trial'] || 0);
+        const cancelTime = String(row['cancel_time'] || '').trim();
+        const canceled = String(row['Canceled'] || '').trim();
+        const sessionType = Number(row['session_type']);
+        const sessionTypeStr = String(row['session_type'] || '').toUpperCase();
+        const sellingPrice = parseFloat(row['selling_price'] || 0);
+        const discountVal = parseFloat(row['discount_value'] || 0);
+
+        if (!course || course.toLowerCase().includes('free classes')) return;
+        if (isTrial === 1) return;
+        if (cancelTime !== '' && cancelTime !== '-' && cancelTime.toLowerCase() !== 'null') return;
+        if (canceled !== '' && canceled !== '0' && canceled.toLowerCase() !== 'false') return;
+
+        // فلترة الحصص غير المدفوعة فقط (paid == 0) وحسب أنواع الحصص المطلوبة
+        if (paid !== 0) return;
+        const isPayableType = (sessionType === 3 || sessionType === 4 || sessionTypeStr === 'PAYABLE' || sessionTypeStr === 'RESCHEDULED');
+        if (!isPayableType) return;
+
+        const parentName = String(row['parent name'] || '').trim();
+        const studentName = String(row['name'] || '').trim();
+        const displayName = parentName !== '' ? parentName : studentName;
+        if (!displayName) return;
+
+        const durationStr = formatDuration(row['duration']);
+        const groupKey = `${displayName}|||${course}|||${durationStr}`;
+        const priceBeforeDiscount = discountVal >= 100 ? 0 : (sellingPrice / (1 - (discountVal / 100)));
+
+        if (!groups[groupKey]) {
+          groups[groupKey] = {
+            id: Object.keys(groups).length,
+            displayName: displayName,
+            studentName: studentName,
+            course: course,
+            courseCode: getCourseCode(course),
+            duration: durationStr,
+            sessions: [],
+            priceBeforeDiscount: isNaN(priceBeforeDiscount) ? sellingPrice : priceBeforeDiscount,
+            discountPercent: discountVal,
+            priceAfterDiscount: sellingPrice,
+            earliestDueDate: row['date_updated'] || row['Date created'] || row['date_reserved'],
+            creditBalance: 0,
+            manualPaid: 0
+          };
+        }
+
+        groups[groupKey].sessions.push({
+          date: formatDateTime(row['date_reserved'] || row['Date']),
+          teacher: row['Teacher'] || '-',
+          price: sellingPrice
+        });
+      });
+
+      generatedInvoices = Object.values(groups);
+      reRenderAll();
+    }
+
+    function reRenderAll() {
+      const prefix = document.getElementById('invPrefix').value;
+      const startNum = parseInt(document.getElementById('invStartNum').value || 1);
+      generatedInvoices.forEach((inv, i) => {
+        const seq = String(startNum + i).padStart(4, '0');
+        inv.invoiceNumber = `${prefix}${inv.courseCode}-${seq}-01`;
+      });
+      renderInvoices();
+    }
+
+    function updateManualField(index, field, value) {
+      generatedInvoices[index][field] = parseFloat(value) || 0;
+      renderInvoices();
+    }
+
+    function updateInvoiceNumber(index, newVal) {
+      generatedInvoices[index].invoiceNumber = newVal;
+    }
+
+    function renderInvoices() {
+      const container = document.getElementById('invoicesContainer');
+      const search = document.getElementById('searchInput').value.trim().toLowerCase();
+      const filtered = generatedInvoices.filter(inv =>
+        inv.displayName.toLowerCase().includes(search) ||
+        inv.studentName.toLowerCase().includes(search) ||
+        inv.course.toLowerCase().includes(search)
+      );
+
+      document.getElementById('filterBar').style.display = 'flex';
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="empty-state"><h3>لا توجد فواتير غير مدفوعة مطابقة</h3><p>جميع الحصص في هذا الملف مدفوعة أو تم جدولتها بشكل مغاير.</p></div>`;
+        return;
+      }
+
+      let html = `<div class="invoices-grid">`;
+      filtered.forEach((inv) => {
+        const idx = inv.id;
+        const count = inv.sessions.length;
+        const grossTotal = inv.priceAfterDiscount * count;
+        const totalPaid = inv.creditBalance + inv.manualPaid;
+        const netDue = grossTotal - totalPaid;
+        const currentBalance = totalPaid - grossTotal;
+        const isPaid = netDue <= 0;
+        
+        const logoHtml = `<img src="${fixedLogoBase64}" alt="KN Logo" />`;
+        const sessionsHtml = inv.sessions.map((s, sIdx) => `<div>${sIdx + 1}. 📅 ${s.date} | 👨‍🏫 ${s.teacher} | 💵 ${s.price.toFixed(2)} ج.م</div>`).join('');
+
+        html += `
+          <div class="invoice-wrapper">
+            <div class="invoice-card" id="inv-card-${idx}">
+              <div class="inv-header">
+                <div class="inv-brand">
+                  <div class="inv-logo">${logoHtml}</div>
+                  <div class="brand-text"><h2>معهد كُن</h2><p>KN INSTITUTE</p></div>
+                </div>
+                <div class="inv-title-box">
+                  <div class="title">🧾 فاتورة الطالب</div>
+                  <input class="inv-num-input" value="${inv.invoiceNumber}" onchange="updateInvoiceNumber(${idx}, this.value)" />
+                </div>
+              </div>
+              <div class="section-label">معلومات الحجز والحساب</div>
+              <table class="inv-table">
+                <tr><td class="lbl">👤 اسم الطالب / الوالد :</td><td class="val-rtl student-highlight">${inv.displayName}</td></tr>
+                <tr><td class="lbl">📚 اسم الكورس :</td><td class="val">${inv.course}</td></tr>
+                <tr><td class="lbl">🕙 تاريخ الاستحقاق :</td><td class="val">${formatDateTime(inv.earliestDueDate)}</td></tr>
+                <tr><td class="lbl">🕰 مدة الحصص :</td><td class="val">${inv.duration}</td></tr>
+                <tr><td class="lbl">🔢 عدد الحصص غير المدفوعة :</td><td class="val">${count}</td></tr>
+                <tr><td class="lbl">💵 سعر الحصة قبل الخصم :</td><td class="val">${inv.priceBeforeDiscount.toFixed(2)}</td></tr>
+                <tr><td class="lbl">🎁 نسبة الخصم :</td><td class="val">${inv.discountPercent}%</td></tr>
+                <tr><td class="lbl">💵 سعر الحصة بعد الخصم :</td><td class="val">${inv.priceAfterDiscount.toFixed(2)}</td></tr>
+                <tr><td class="lbl">💰 رصيد سابق للطالب :</td><td class="val"><input type="number" step="0.5" class="inline-edit" value="${inv.creditBalance}" onchange="updateManualField(${idx}, 'creditBalance', this.value)" /></td></tr>
+                <tr><td class="lbl" style="background:#e6f4ea; color:#137333;">💵 المبلغ المدفوع الآن :</td><td class="val" style="background:#e6f4ea;"><input type="number" step="0.5" class="inline-edit" style="background:#fff;" value="${inv.manualPaid}" onchange="updateManualField(${idx}, 'manualPaid', this.value)" placeholder="المبلغ" /></td></tr>
+                <tr class="total-highlight"><td class="lbl">🔅 إجمالي المستحق :</td><td class="val">${Math.max(0, netDue).toFixed(2)} ج.م</td></tr>
+                <tr><td class="lbl">💳 حالة الدفع :</td><td class="val-rtl"><span class="${isPaid ? 'status-paid' : 'status-unpaid'}">${isPaid ? 'مدفوع ✓' : 'غير مدفوع'}</span></td></tr>
+                <tr class="total-highlight"><td class="lbl">💰 الرصيد الحالي :</td><td class="val">${currentBalance.toFixed(2)} ج.م</td></tr>
+              </table>
+              <div class="inv-footer-note">معهد كُن لتعليم القرآن الكريم واللغة العربية والعلوم الشرعية</div>
+            </div>
+            <div>
+              <button class="details-toggle" onclick="toggleDetails(${idx})">عرض تواريخ الحصص (${count} حصص)</button>
+              <div class="sessions-list" id="sessions-${idx}">${sessionsHtml}</div>
+              <div class="card-actions">
+                <button class="btn btn-primary" onclick="downloadInvoiceImage(${idx}, '${inv.displayName.replace(/'/g, '')}')">📸 تحميل كصورة</button>
+                <button class="btn btn-whatsapp" onclick="shareWhatsApp(${idx})">💬 واتساب</button>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+      html += `</div>`;
+      container.innerHTML = html;
+    }
+
+    function toggleDetails(idx) {
+      const el = document.getElementById(`sessions-${idx}`);
+      el.style.display = el.style.display === 'block' ? 'none' : 'block';
+    }
+
+    async function downloadInvoiceImage(idx, studentName) {
+      const card = document.getElementById(`inv-card-${idx}`);
+      const inputs = card.querySelectorAll('input');
+      inputs.forEach(inp => { inp.style.border = 'none'; inp.style.background = 'transparent'; });
+      const canvas = await html2canvas(card, { scale: 3, backgroundColor: '#ffffff', useCORS: true });
+      inputs.forEach(inp => { inp.style.border = ''; inp.style.background = ''; });
+      const link = document.createElement('a');
+      link.download = `إيصال_${studentName}_${generatedInvoices[idx].invoiceNumber}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    async function shareWhatsApp(idx) {
+      const inv = generatedInvoices[idx];
+      const card = document.getElementById(`inv-card-${idx}`);
+      const netDue = Math.max(0, (inv.priceAfterDiscount * inv.sessions.length) - (inv.creditBalance + inv.manualPaid));
+      const statusText = netDue <= 0 ? "مدفوع ✓ (تم استلام المبلغ بنجاح)" : `غير مدفوع (المتبقي: ${netDue.toFixed(2)} ج.م)`;
+      
+      const msg = `السلام عليكم ورحمة الله وبركاته 🌿\n*🧾 إيصال فاتورة معهد كُن*\n*رقم الفاتورة:* ${inv.invoiceNumber}\n*👤 الطالب:* ${inv.displayName}\n*📚 الكورس:* ${inv.course}\n*💳 الحالة:* *${statusText}*\nجزاكم الله خيراً ✨`;
+
+      if (navigator.canShare) {
+        try {
+          const canvas = await html2canvas(card, { scale: 2.5, backgroundColor: '#ffffff' });
+          canvas.toBlob(async (blob) => {
+            const file = new File([blob], `${inv.displayName}_Receipt.png`, { type: 'image/png' });
+            if (navigator.canShare({ files: [file] })) {
+              await navigator.share({ files: [file], title: 'إيصال معهد كُن', text: msg });
+              return;
+            }
+          });
+        } catch (e) {}
+      }
+
+      await downloadInvoiceImage(idx, inv.displayName);
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+  </script>
+</body>
+</html>
