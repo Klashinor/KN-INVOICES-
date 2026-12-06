@@ -19,7 +19,7 @@
       --muted: #6b7280;
       --border: #e5e7eb;
     }
-    * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+    * { box-sizing: border-box; font-family: 'Cairo', sans-serif; outline: none; }
     body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
     
     .topbar {
@@ -45,35 +45,34 @@
       box-shadow: 0 2px 6px rgba(0,0,0,0.04);
       border: 1px solid var(--border);
       margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
     .upload-box {
       border: 2px dashed #4caf50;
       background: var(--primary-light);
       border-radius: 10px;
-      padding: 14px 10px;
+      padding: 12px 10px;
       text-align: center;
       cursor: pointer;
+      display: block;
     }
     .upload-box input { display: none; }
-    .upload-title { font-size: 0.95rem; font-weight: 700; color: var(--primary); margin-bottom: 2px; }
-    .upload-sub { font-size: 0.75rem; color: var(--muted); }
-    
-    .settings-row {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 8px;
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
+    .upload-title { font-size: 0.9rem; font-weight: 700; color: var(--primary); margin-bottom: 2px; }
+    .upload-sub { font-size: 0.72rem; color: var(--muted); }
+
+    .logo-upload-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fafafa;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
     }
-    .field-group label { display: block; font-size: 0.75rem; font-weight: 700; color: var(--muted); margin-bottom: 2px; }
-    .field-group input, .field-group select {
-      width: 100%;
-      padding: 6px 8px;
-      border: 1px solid #d1d5db;
-      border-radius: 6px;
-      font-size: 0.82rem;
-    }
+    .logo-upload-row input { font-size: 0.75rem; }
 
     .filter-bar {
       display: flex;
@@ -87,15 +86,16 @@
       border-radius: 8px;
       border: 1px solid #d1d5db;
       font-size: 0.85rem;
+      background: #fff;
     }
     
     .btn {
-      padding: 7px 12px;
-      border-radius: 8px;
+      padding: 6px 10px;
+      border-radius: 6px;
       border: none;
       font-weight: 700;
       cursor: pointer;
-      font-size: 0.8rem;
+      font-size: 0.75rem;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -146,6 +146,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
     .inv-logo img { width: 100%; height: 100%; object-fit: contain; }
     .brand-text h2 { margin: 0; font-size: 0.9rem; color: var(--primary); font-weight: 800; }
@@ -281,26 +282,22 @@
 
   <div class="topbar">
     <h1>🧾 فواتير معهد كُن <span class="badge">KN Institute</span></h1>
-    <div style="font-size: 0.75rem; opacity: 0.9;">قاعدة بيانات Firebase + حفظ المدد والفواتير</div>
+    <div style="font-size: 0.75rem; opacity: 0.9;">قاعدة بيانات Firebase + شعار سحابي</div>
   </div>
 
   <div class="container">
     <div class="control-panel">
-      <label class="upload-box" id="dropZone">
+      <!-- رفع ملف الإكسل (بدون خطوط منقطعة مزعجة) -->
+      <label class="upload-box">
         <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" />
         <div class="upload-title">📂 اضغط هنا لرفع ملف الإكسل (Export)</div>
-        <div class="upload-sub">يستخرج الحصص غير المدفوعة ويقارن المدد الأصلية والفعلية سحابياً</div>
+        <div class="upload-sub">استخراج الحصص غير المدفوعة ومقارنة المدد سحابياً</div>
       </label>
 
-      <div class="settings-row">
-        <div class="field-group">
-          <label>بادئة الفاتورة</label>
-          <input type="text" id="invPrefix" value="INV-2026-KN-" onchange="updateGlobalSettings()" />
-        </div>
-        <div class="field-group">
-          <label>رقم الفاتورة القادم (سحابي)</label>
-          <input type="number" id="invNextNum" value="652" onchange="updateGlobalSettings()" />
-        </div>
+      <!-- رفع شعار المعهد مرة واحدة لحفظه في الداتابيز -->
+      <div class="logo-upload-row">
+        <span>🖼 شعار المعهد (السحابي):</span>
+        <input type="file" id="logoInput" accept="image/*" onchange="uploadLogoToCloud(this)" />
       </div>
     </div>
 
@@ -310,7 +307,7 @@
 
     <div id="invoicesContainer">
       <div class="empty-state">
-        <h3>جاري الاتصال بقاعدة البيانات والتحميل...</h3>
+        <h3>جاهز للعمل</h3>
         <p>ارفع ملف الإكسل بالأعلى لتظهر فواتير الحصص غير المدفوعة.</p>
       </div>
     </div>
@@ -341,34 +338,52 @@
     window.collectionFunc = collection;
     window.getDocsFunc = getDocs;
 
-    // تهيئة الجلسة وقراءة الإعدادات ورقم الفاتورة من Firebase
-    async function initCloudSettings() {
+    // جلب الشعار ورقم الفاتورة من Firebase عند فتح الموقع
+    async function initCloudConfig() {
       try {
         const settingsDoc = await getDoc(doc(db, "settings", "config"));
         if (settingsDoc.exists()) {
           const data = settingsDoc.data();
-          if(data.nextInvoiceNum) {
-            document.getElementById('invNextNum').value = data.nextInvoiceNum;
-          }
-          if(data.prefix) {
-            document.getElementById('invPrefix').value = data.prefix;
+          if (data.logoBase64) {
+            window.cachedLogo = data.logoBase64;
           }
         } else {
           await setDoc(doc(db, "settings", "config"), { nextInvoiceNum: 652, prefix: "INV-2026-KN-" });
         }
       } catch(e) {
-        console.log("Offline mode or Firebase error:", e);
+        console.log("Offline mode:", e);
       }
     }
-    initCloudSettings();
+    initCloudConfig();
   </script>
 
   <script>
     let rawRows = [];
     let generatedInvoices = [];
+    window.cachedLogo = ""; // الشعار المخزن سحابياً
 
-    // اللوجو الثابت والمعتمد بصيغة Base64
-    const fixedLogoBase64 = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHQAAAB2CAYAAAAZUrcsAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8...";
+    // رفع اللوجو وحفظه في Firebase كـ Base64 سحابي
+    function uploadLogoToCloud(input) {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async function(e) {
+        window.cachedLogo = e.target.result;
+        alert("✨ تم رفع الشعار وحفظه في قاعدة البيانات بنجاح!");
+        renderInvoices();
+        // حفظ في Firebase
+        try {
+          if(window.db && window.setDocFunc && window.docRef) {
+            await window.setDocFunc(window.docRef(window.db, "settings", "config"), {
+              logoBase64: window.cachedLogo
+            }, { merge: true });
+          }
+        } catch(err) {
+          console.log("Cloud logo save error:", err);
+        }
+      };
+      reader.readAsDataURL(file);
+    }
 
     document.getElementById('fileInput').addEventListener('change', function(e) {
       const file = e.target.files[0];
@@ -386,7 +401,7 @@
 
     function formatDurationToMinutes(dur) {
       if (!dur) return 30;
-      if (typeof dur === 'number') return Math.round(dur * 1440); // Excel time fraction to minutes
+      if (typeof dur === 'number') return Math.round(dur * 1440);
       const parts = String(dur).split(':');
       if (parts.length >= 2) {
         return parseInt(parts[0]) * 60 + parseInt(parts[1]);
@@ -439,7 +454,6 @@
       if (!rawRows.length) return;
       const groups = {};
 
-      // قراءة بيانات الطلاب والمدد الأصلية من Firebase للمقارنة
       let cloudStudentsData = {};
       try {
         if(window.db && window.getDocsFunc && window.collectionFunc) {
@@ -481,19 +495,16 @@
         const priceBeforeDiscount = discountVal >= 100 ? 0 : (sellingPrice / (1 - (discountVal / 100)));
 
         if (!groups[groupKey]) {
-          // مقارنة المدة الأصلية في الداتابيز مع المدة الحالية في الإكسل Export
           let originalMins = currentDurationMins;
           let calculatedCreditFromDuration = 0;
           
           if(cloudStudentsData[groupKey]) {
             originalMins = cloudStudentsData[groupKey].originalDurationMins || currentDurationMins;
-            // إذا عدل الإشراف المدة وأصبحت أقل من الأصلية، يُحتسب الفارق رصيد للطالب
             if(currentDurationMins < originalMins) {
               const diffMins = originalMins - currentDurationMins;
               calculatedCreditFromDuration = (diffMins / originalMins) * sellingPrice;
             }
           } else {
-            // حفظ المدة الأصلية لأول مرة في سحابة Firebase
             saveOriginalDurationToCloud(groupKey, displayName, course, currentDurationMins);
           }
 
@@ -509,7 +520,7 @@
             discountPercent: discountVal,
             priceAfterDiscount: sellingPrice,
             earliestDueDate: row['date_updated'] || row['Date created'] || row['date_reserved'],
-            creditBalance: calculatedCreditFromDuration, // الرصيد المكتسب من فرق المدد
+            creditBalance: calculatedCreditFromDuration,
             manualPaid: 0
           };
         }
@@ -540,28 +551,36 @@
     }
 
     async function assignCloudInvoiceNumbers() {
-      let nextNum = parseInt(document.getElementById('invNextNum').value || 652);
-      const prefix = document.getElementById('invPrefix').value;
+      let nextNum = 652;
+      try {
+        if(window.db && window.getDocFunc && window.docRef) {
+          const settingsDoc = await window.getDocFunc(window.docRef(window.db, "settings", "config"));
+          if (settingsDoc.exists()) {
+            if (settingsDoc.data().nextInvoiceNum) nextNum = settingsDoc.data().nextInvoiceNum;
+            if (settingsDoc.data().logoBase64 && !window.cachedLogo) window.cachedLogo = settingsDoc.data().logoBase64;
+          }
+        }
+      } catch(e) {}
 
       generatedInvoices.forEach((inv, i) => {
         const seq = String(nextNum + i).padStart(4, '0');
-        inv.invoiceNumber = `${prefix}${inv.courseCode}-${seq}-01`;
+        inv.invoiceNumber = `INV-2026-KN-${inv.courseCode}-${seq}-01`;
       });
       renderInvoices();
     }
 
-    async function updateGlobalSettings() {
-      const nextNum = parseInt(document.getElementById('invNextNum').value || 652);
-      const prefix = document.getElementById('invPrefix').value;
-      try {
-        if(window.db && window.setDocFunc && window.docRef) {
-          await window.setDocFunc(window.docRef(window.db, "settings", "config"), {
-            nextInvoiceNum: nextNum,
-            prefix: prefix
-          }, { merge: true });
-        }
-      } catch(e) { console.log("Settings update error:", e); }
-      assignCloudInvoiceNumbers();
+    async function updateInvoiceNumberInCloud(newVal) {
+      const match = newVal.match(/(\d+)(?!.*\d)/);
+      if (match) {
+        const num = parseInt(match[0]);
+        try {
+          if(window.db && window.setDocFunc && window.docRef) {
+            await window.setDocFunc(window.docRef(window.db, "settings", "config"), {
+              nextInvoiceNum: num + 1
+            }, { merge: true });
+          }
+        } catch(e) {}
+      }
     }
 
     function updateManualField(index, field, value) {
@@ -571,6 +590,7 @@
 
     function updateInvoiceNumber(index, newVal) {
       generatedInvoices[index].invoiceNumber = newVal;
+      updateInvoiceNumberInCloud(newVal);
     }
 
     function renderInvoices() {
@@ -599,7 +619,7 @@
         const currentBalance = totalPaid - grossTotal;
         const isPaid = netDue <= 0;
         
-        const logoHtml = `<img src="${fixedLogoBase64}" alt="KN Logo" />`;
+        const logoHtml = window.cachedLogo ? `<img src="${window.cachedLogo}" alt="KN Logo" />` : `<span style="font-size:0.6rem; color:#c59b27; font-weight:800;">KN</span>`;
         const sessionsHtml = inv.sessions.map((s, sIdx) => `<div>${sIdx + 1}. 📅 ${s.date} | 👨‍🏫 ${s.teacher} | 💵 ${s.price.toFixed(2)} ج.م</div>`).join('');
 
         html += `
