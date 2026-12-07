@@ -287,7 +287,7 @@
       border-radius: 6px;
       padding: 6px;
       font-size: 0.7rem;
-      max-height: 150px;
+      max-height: 160px;
       overflow-y: auto;
       border: 1px solid #e5e7eb;
     }
@@ -357,7 +357,7 @@
 
   <div class="nav-tabs">
     <div class="nav-tab active" id="tab-invoices" onclick="switchTab('invoices')">🧾 صفحة الفواتير</div>
-    <div class="nav-tab" id="tab-logic" onclick="switchTab('logic')">🧮 قواعد الحساب والتعويضات</div>
+    <div class="nav-tab" id="tab-logic" onclick="switchTab('logic')">🧮 قواعد الحساب والحضور</div>
   </div>
 
   <!-- ================= الصفحة الأولى: الفواتير ================= -->
@@ -366,7 +366,7 @@
       <label class="upload-box">
         <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" />
         <div class="upload-title">📂 اضغط هنا لرفع ملف الإكسل (Export)</div>
-        <div class="upload-sub">فحص الإلغاءات المدفوعة وباقي مدد MISSED + استخراج الفواتير المستحقة</div>
+        <div class="upload-sub">فحص الحضور، الإلغاءات المدفوعة، نسب مدد Make-up و MISSED</div>
       </label>
 
       <div class="logo-upload-row">
@@ -387,22 +387,24 @@
     </div>
   </div>
 
-  <!-- ================= الصفحة الثانية: قواعد الحساب والتعويضات ================= -->
+  <!-- ================= الصفحة الثانية: قواعد الحساب والحضور ================= -->
   <div class="container" id="view-logic" style="display:none;">
     <div class="formula-card">
-      <h3>1️⃣ قواعد احتساب رصيد الطالب (للحصص المدفوعة paid = 1 فقط)</h3>
+      <h3>1️⃣ قواعد الحضور والغياب (<span class="code-tag">teacher_attended</span> & <span class="code-tag">student_attended</span>)</h3>
       <div class="formula-box">
-        <b>أ) الحصص الملغية (<span class="code-tag">STUD. CANCEL</span> / <span class="code-tag">TEACH. CANCEL</span> / <span class="code-tag">TEACH. ABSENT</span>):</b><br>
-        • إذا كانت مدفوعة (<span class="code-tag">paid = 1</span>): يُضاف كامل سعر الحصة كرصيد تعويضي للطالب.<br>
-        • إذا كانت غير مدفوعة (<span class="code-tag">paid = 0</span>): لا يُحتسب لها أي رصيد.<br><br>
-        <b>ب) الحصص الفائتة أو غير المكتملة (<span class="code-tag">MISSED</span>) المدفوعة (<span class="code-tag">paid = 1</span>):</b><br>
-        يقارن النظام المدة الفعلية للحصة بالمدة الأصلية في Firebase:<br>
-        • إذا لم تتم الحصة بالكامل (المدة الفعلية = المدة الأصلية): يُضاف كامل سعر الحصة لرصيد الطالب.<br>
-        • إذا حضر الطالب جزءاً منها (المدة الفعلية أقل من الأصلية): يُضاف <b>باقي المدة فقط</b> لرصيد الطالب:<br>
-        <span class="code-tag">((المدة الأصلية - المدة الفعلية) ÷ المدة الأصلية) × سعر الحصة</span><br><br>
-        <b>ج) الفرق بين <span class="code-tag">Make-up</span> و <span class="code-tag">RESCHEDULED</span>:</b><br>
-        • <span class="code-tag">Make-up (6)</span>: تُخصم قيمتها من رصيد تعويضات الطالب.<br>
-        • <span class="code-tag">RESCHEDULED (4)</span>: <b>لا تُخصم</b> من رصيد التعويضات لأنها تعديل لموعد نفس الحصة المدفوعة مسبقاً.
+        • <b>حضر المعلم وغاب الطالب (<span class="code-tag">teacher=1, student=0</span> أو <span class="code-tag">NO SHOW</span>):</b> تُحتسب الحصة على الطالب ولا يُمنح أي رصيد تعويضي.<br>
+        • <b>حضر الطالب وغاب المعلم (<span class="code-tag">teacher=0, student=1</span> أو <span class="code-tag">TEACH. ABSENT</span>):</b> إذا كانت مدفوعة (<span class="code-tag">paid=1</span>) يُرد كامل ثمنها كرصيد للطالب، وإذا كانت غير مدفوعة تُستبعد من الفاتورة.<br>
+        • <b>حضر الاثنان (<span class="code-tag">teacher=1, student=1</span>) مع حالة <span class="code-tag">MISSED</span>:</b> تُقارن المدة الفعلية بالمدة الأصلية في Firebase ويُضاف <b>باقي المدة فقط</b> لرصيد الطالب.
+      </div>
+    </div>
+
+    <div class="formula-card">
+      <h3>2️⃣ معادلة حساب التعويضات (<span class="code-tag">Make-up</span> 🆚 <span class="code-tag">RESCHEDULED</span>)</h3>
+      <div class="formula-box">
+        • <b>الإلغاءات المدفوعة (<span class="code-tag">paid = 1</span>):</b> يُضاف كامل سعر الحصة الملغية لرصيد الطالب.<br>
+        • <b>حصة التعويض (<span class="code-tag">Make-up</span>):</b> تُخصم من رصيد تعويضات الطالب <b>بنسبة مدتها الفعلية</b> إلى المدة الأصلية للكورس:<br>
+        <span class="code-tag">الخصم = (مدة Make-up ÷ المدة الأصلية للكورس) × سعر الحصة</span><br>
+        • <b>إعادة الجدولة (<span class="code-tag">RESCHEDULED</span>):</b> لا تُخصم من رصيد التعويضات لأنها تعديل لموعد نفس الحصة المدفوعة مسبقاً.
       </div>
     </div>
 
@@ -609,7 +611,8 @@
         }
       } catch(e) {}
 
-      // 1. استنتاج المدة الأصلية للطالب/الكورس من الحصص العادية المكتملة (CONFIRMED / APPROVED) إذا لم تكن مسجلة في Firebase بعد
+      // 1. تحديد المدة الأصلية القياسية لكل طالب/كورس من الحصص المدفوعة (paid === 1) أولاً
+      const fileOriginalMinsMap = {};
       rawRows.forEach((row) => {
         const course = String(row['Course'] || '').trim();
         if (!course || course.toLowerCase().includes('free classes')) return;
@@ -618,20 +621,31 @@
         const displayName = parentName !== '' ? parentName : studentName;
         if (!displayName) return;
 
+        const paid = Number(row['paid']);
         const sType = parseSessionType(row);
         const sStatus = parseStatus(row);
+        const mins = formatDurationToMinutes(row['duration']);
         const safeRecordId = makeSafeDocId(`${displayName}_${course}`);
-        const currentDurationMins = formatDurationToMinutes(row['duration']);
 
-        if (!cloudStudentsData[safeRecordId] && (sType === 'PAYABLE' || sType === 'RESCHEDULED') && (sStatus === 'CONFIRMED' || sStatus === 'APPROVED')) {
-          saveOriginalDurationToCloud(safeRecordId, displayName, course, currentDurationMins);
-          cloudStudentsData[safeRecordId] = { originalDurationMins: currentDurationMins };
+        if (paid === 1 && (sType === 'PAYABLE' || sType === 'RESCHEDULED') && sStatus !== 'MISSED') {
+          if (!fileOriginalMinsMap[safeRecordId] || mins > fileOriginalMinsMap[safeRecordId]) {
+            fileOriginalMinsMap[safeRecordId] = mins;
+          }
         }
       });
 
+      // حفظ المدة الأصلية في Firebase إذا لم تكن مسجلة مسبقاً
+      for (const [safeRecordId, mins] of Object.entries(fileOriginalMinsMap)) {
+        if (!cloudStudentsData[safeRecordId]) {
+          const [st, cr] = safeRecordId.split('_');
+          saveOriginalDurationToCloud(safeRecordId, st, cr, mins);
+          cloudStudentsData[safeRecordId] = { originalDurationMins: mins };
+        }
+      }
+
       const studentCreditLedger = {};
 
-      // 2. مسح شامل لحساب رصيد التعويضات (للحصص المدفوعة paid === 1 فقط)
+      // 2. مسح شامل لحساب الرصيد التعويضي بناءً على الدفع، الحضور، الإلغاء، ومدة Make-up و MISSED
       rawRows.forEach((row) => {
         const course = String(row['Course'] || '').trim();
         if (!course || course.toLowerCase().includes('free classes')) return;
@@ -647,6 +661,8 @@
         const sStatus = parseStatus(row);
         const cancelTime = String(row['cancel_time'] || '').trim();
         const isCanceledField = String(row['Canceled'] || '').trim();
+        const teacherAttended = Number(row['teacher_attended'] || 0);
+        const studentAttended = Number(row['student_attended'] || 0);
 
         const ledgerKey = `${displayName}|||${course}`;
         if (!studentCreditLedger[ledgerKey]) {
@@ -661,46 +677,58 @@
         const ledger = studentCreditLedger[ledgerKey];
         const safeRecordId = makeSafeDocId(`${displayName}_${course}`);
         const currentDurationMins = formatDurationToMinutes(row['duration']);
-        const originalMins = cloudStudentsData[safeRecordId] ? (cloudStudentsData[safeRecordId].originalDurationMins || currentDurationMins) : currentDurationMins;
+        const originalMins = cloudStudentsData[safeRecordId]
+          ? (cloudStudentsData[safeRecordId].originalDurationMins || fileOriginalMinsMap[safeRecordId] || currentDurationMins)
+          : (fileOriginalMinsMap[safeRecordId] || currentDurationMins);
 
-        if (!cloudStudentsData[safeRecordId] && sStatus !== 'MISSED') {
-          saveOriginalDurationToCloud(safeRecordId, displayName, course, currentDurationMins);
-          cloudStudentsData[safeRecordId] = { originalDurationMins: currentDurationMins };
-        }
+        // حالات الحضور والغياب
+        const isStudentNoShow = (sStatus === 'NO_SHOW') || (teacherAttended === 1 && studentAttended === 0 && sStatus === 'CONFIRMED');
+        const isTeacherAbsent = (sStatus === 'TEACH_ABSENT') || (teacherAttended === 0 && studentAttended === 1 && sStatus === 'CONFIRMED');
 
-        const isPureCancel = (sStatus === 'STUD_CANCEL' || sStatus === 'TEACH_CANCEL' || sStatus === 'TEACH_ABSENT') ||
-                             ((cancelTime !== '' && cancelTime !== '-' && cancelTime.toLowerCase() !== 'null') && sStatus !== 'MISSED' && sStatus !== 'REJECTED' && sStatus !== 'NO_SHOW') ||
-                             ((isCanceledField !== '' && isCanceledField !== '0' && isCanceledField.toLowerCase() !== 'false') && sStatus !== 'MISSED' && sStatus !== 'REJECTED' && sStatus !== 'NO_SHOW');
+        const isPureCancel = (sStatus === 'STUD_CANCEL' || sStatus === 'TEACH_CANCEL' || isTeacherAbsent) ||
+                             ((cancelTime !== '' && cancelTime !== '-' && cancelTime.toLowerCase() !== 'null') && sStatus !== 'MISSED' && sStatus !== 'REJECTED' && !isStudentNoShow) ||
+                             ((isCanceledField !== '' && isCanceledField !== '0' && isCanceledField.toLowerCase() !== 'false') && sStatus !== 'MISSED' && sStatus !== 'REJECTED' && !isStudentNoShow);
 
-        // أ) الإلغاء الكامل لحصة مدفوعة (paid === 1): يُرد كامل سعر الحصة كرصيد
-        if (paid === 1 && isPureCancel && sStatus !== 'NO_SHOW' && sStatus !== 'REJECTED') {
+        // أ) الإلغاء الكامل أو غياب المعلم لحصة مدفوعة (paid === 1): يُرد كامل سعر الحصة كرصيد
+        if (paid === 1 && isPureCancel && !isStudentNoShow && sStatus !== 'REJECTED') {
           ledger.canceledCredit += sellingPrice;
-          ledger.notes.push(`+ ${sellingPrice.toFixed(2)} ج.م (حصة مدفوعة ملغية: ${sStatus})`);
+          const reason = isTeacherAbsent ? 'غياب المعلم' : sStatus;
+          ledger.notes.push(`+ ${sellingPrice.toFixed(2)} ج.م (حصة مدفوعة ${currentDurationMins}د - ${reason})`);
         }
 
-        // ب) الحصة MISSED المدفوعة (paid === 1): فحص المدة مقابل المدة الأصلية في الداتابيز
+        // ب) الحصة MISSED المدفوعة (paid === 1): فحص الحضور والمدة مقابل المدة الأصلية في الداتابيز
         if (paid === 1 && sStatus === 'MISSED') {
-          if (currentDurationMins < originalMins && originalMins > 0) {
-            // حضر الطالب مدة منها وتبقى له باقي المدة فقط
+          if (teacherAttended === 1 && studentAttended === 1 && currentDurationMins < originalMins && originalMins > 0) {
+            // حضر الطالب والمعلم ولكن لم تستكمل الحصة: يُرد له باقي المدة فقط
             const remainingMins = originalMins - currentDurationMins;
             const remainingCredit = (remainingMins / originalMins) * sellingPrice;
             ledger.durationDiffCredit += remainingCredit;
-            ledger.notes.push(`+ ${remainingCredit.toFixed(2)} ج.م (باقي مدة MISSED: حضر ${currentDurationMins}د من أصل ${originalMins}د)`);
-          } else {
-            // لم يحضرها هو والمعلم (المدة كاملة لم تُستخدم): يُرد له كامل سعر الحصة
+            ledger.notes.push(`+ ${remainingCredit.toFixed(2)} ج.م (باقي مدة MISSED: حضر ${currentDurationMins}د من ${originalMins}د)`);
+          } else if (teacherAttended === 0 && studentAttended === 0) {
+            // لم يحضرها الطالب والمعلم: يُرد كامل سعر الحصة
             ledger.canceledCredit += sellingPrice;
             ledger.notes.push(`+ ${sellingPrice.toFixed(2)} ج.م (حصة MISSED كاملة لم تتم)`);
+          } else if (currentDurationMins < originalMins && originalMins > 0) {
+            const remainingMins = originalMins - currentDurationMins;
+            const remainingCredit = (remainingMins / originalMins) * sellingPrice;
+            ledger.durationDiffCredit += remainingCredit;
+            ledger.notes.push(`+ ${remainingCredit.toFixed(2)} ج.م (باقي مدة MISSED: ${remainingMins}د)`);
+          } else {
+            ledger.canceledCredit += sellingPrice;
+            ledger.notes.push(`+ ${sellingPrice.toFixed(2)} ج.م (حصة MISSED مدفوعة)`);
           }
         }
 
-        // ج) خصم Make-up فقط من رصيد التعويضات (أما RESCHEDULED فلا تُخصم لأنها نفس الحصة المدفوعة)
-        if (sType === 'MAKEUP' && !isPureCancel && sStatus !== 'REJECTED') {
-          ledger.makeupUsed += sellingPrice;
-          ledger.notes.push(`- ${sellingPrice.toFixed(2)} ج.م (حصة تعويضية Make-up مأخوذة)`);
+        // ج) خصم Make-up فقط من رصيد التعويضات بنسبة مدتها الفعلية إلى المدة الأصلية للكورس
+        if (sType === 'MAKEUP' && !isPureCancel && sStatus !== 'REJECTED' && !isTeacherAbsent) {
+          const ratio = (originalMins > 0 && currentDurationMins < originalMins) ? (currentDurationMins / originalMins) : 1;
+          const actualMakeupValue = sellingPrice * ratio;
+          ledger.makeupUsed += actualMakeupValue;
+          ledger.notes.push(`- ${actualMakeupValue.toFixed(2)} ج.م (تعويض Make-up مدة ${currentDurationMins}د من أصل ${originalMins}د)`);
         }
 
-        // د) تقليص مدة حصة مدفوعة مكتملة (CONFIRMED / APPROVED) عن المدة الأصلية في الداتابيز
-        if (paid === 1 && !isPureCancel && sStatus !== 'MISSED' && (sType === 'PAYABLE' || sType === 'RESCHEDULED')) {
+        // د) تقليص مدة حصة مدفوعة مكتملة عن المدة الأصلية في الداتابيز
+        if (paid === 1 && !isPureCancel && !isStudentNoShow && sStatus !== 'MISSED' && (sType === 'PAYABLE' || sType === 'RESCHEDULED')) {
           if (currentDurationMins < originalMins && originalMins > 0) {
             const diffMins = originalMins - currentDurationMins;
             const diffCredit = (diffMins / originalMins) * sellingPrice;
@@ -725,12 +753,18 @@
         const isTrial = Number(row['is_trial'] || 0);
         const cancelTime = String(row['cancel_time'] || '').trim();
         const canceled = String(row['Canceled'] || '').trim();
+        const teacherAttended = Number(row['teacher_attended'] || 0);
+        const studentAttended = Number(row['student_attended'] || 0);
 
         if (isTrial === 1 || sType === 'TRIAL' || sType === 'FREE' || sType === 'INTERVIEW' || sType === 'MAKEUP') return;
-        if (sStatus === 'STUD_CANCEL' || sStatus === 'TEACH_CANCEL' || sStatus === 'REJECTED' || sStatus === 'EXPIRED' || sStatus === 'NO_SHOW' || sStatus === 'MISSED') return;
+        if (sStatus === 'STUD_CANCEL' || sStatus === 'TEACH_CANCEL' || sStatus === 'TEACH_ABSENT' || sStatus === 'REJECTED' || sStatus === 'EXPIRED' || sStatus === 'MISSED') return;
+        if (teacherAttended === 0 && studentAttended === 1) return; // غياب المعلم لا يُدفع
         if (cancelTime !== '' && cancelTime !== '-' && cancelTime.toLowerCase() !== 'null') return;
         if (canceled !== '' && canceled !== '0' && canceled.toLowerCase() !== 'false') return;
         if (sType !== 'PAYABLE' && sType !== 'RESCHEDULED') return;
+
+        // إذا كانت NO_SHOW غير مدفوعة ومؤكدة (CONFIRMED) تُحسب على الطالب، أما غير المؤكدة فتُستبعد
+        if (sStatus === 'NO_SHOW' && !(teacherAttended === 1 && studentAttended === 0)) return;
 
         const parentName = String(row['parent name'] || '').trim();
         const studentName = String(row['name'] || '').trim();
@@ -904,7 +938,7 @@
         
         let sessionsHtml = inv.sessions.map((s, sIdx) => `<div>${sIdx + 1}. 📅 ${s.date} | 👨‍🏫 ${s.teacher} | 💵 ${s.price.toFixed(2)} ج.م (${s.type})</div>`).join('');
         if (inv.creditNotes && inv.creditNotes.length > 0) {
-          sessionsHtml += `<div style="margin-top:4px; color:#1b5e20; font-weight:700;">📌 تفاصيل الرصيد المحتسب تلقائياً (للحصص المدفوعة فقط):</div>`;
+          sessionsHtml += `<div style="margin-top:4px; color:#1b5e20; font-weight:700;">📌 تفاصيل الرصيد المحتسب تلقائياً:</div>`;
           sessionsHtml += inv.creditNotes.map(n => `<div style="color:#166534;">• ${n}</div>`).join('');
         }
 
