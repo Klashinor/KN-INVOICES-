@@ -392,7 +392,7 @@
     <div class="formula-card">
       <h3>1️⃣ قواعد الحضور والغياب (<span class="code-tag">teacher_attended</span> & <span class="code-tag">student_attended</span>)</h3>
       <div class="formula-box">
-        • <b>حضر المعلم وغاب الطالب (<span class="code-tag">teacher=1, student=0</span> أو <span class="code-tag">NO SHOW</span>):</b> تُحتسب الحصة على الطالب ولا يُمنح أي رصيد تعويضي.<br>
+        • <b>حضر المعلم وغاب الطالب (<span class="code-tag">teacher=1, student=0</span> أو <span class="code-tag">NO SHOW</span> / <span class="code-tag">status=13</span>):</b> تُحتسب الحصة على الطالب ولا يُمنح أي رصيد تعويضي أو باقي وقت.<br>
         • <b>حضر الطالب وغاب المعلم (<span class="code-tag">teacher=0, student=1</span> أو <span class="code-tag">TEACH. ABSENT</span>):</b> إذا كانت مدفوعة (<span class="code-tag">paid=1</span>) يُرد كامل ثمنها كرصيد للطالب، وإذا كانت غير مدفوعة تُستبعد من الفاتورة.<br>
         • <b>حضر الاثنان (<span class="code-tag">teacher=1, student=1</span>) مع حالة <span class="code-tag">MISSED</span>:</b> تُقارن المدة الفعلية بالمدة الأصلية في Firebase ويُضاف <b>باقي المدة فقط</b> لرصيد الطالب.
       </div>
@@ -402,7 +402,7 @@
       <h3>2️⃣ معادلة حساب التعويضات (<span class="code-tag">Make-up</span> 🆚 <span class="code-tag">RESCHEDULED</span>)</h3>
       <div class="formula-box">
         • <b>الإلغاءات المدفوعة (<span class="code-tag">paid = 1</span>):</b> يُضاف كامل سعر الحصة الملغية لرصيد الطالب.<br>
-        • <b>حصة التعويض (<span class="code-tag">Make-up</span>):</b> تُخصم من رصيد تعويضات الطالب <b>بنسبة مدتها الفعلية</b> إلى المدة الأصلية للكورس:<br>
+        • <b>حصة التعويض (<span class="code-tag">Make-up</span>):</b> تُخصم من رصيد تعويضات الطالب <b>بنسبة مدتها الفعلية</b> إلى المدة الأصلية للكورس، وإذا أصبحت <span class="code-tag">MISSED</span> أو <span class="code-tag">CANCELED</span> بسبب المعهد تبقى لصالح الطالب ولا تُخصم:<br>
         <span class="code-tag">الخصم = (مدة Make-up ÷ المدة الأصلية للكورس) × سعر الحصة</span><br>
         • <b>إعادة الجدولة (<span class="code-tag">RESCHEDULED</span>):</b> لا تُخصم من رصيد التعويضات لأنها تعديل لموعد نفس الحصة المدفوعة مسبقاً.
       </div>
@@ -579,6 +579,7 @@
       if (statusNum === 5 || rawStatus === 'STUD. CANCEL' || rawStatus === 'STUD.CANCEL') return 'STUD_CANCEL';
       if (statusNum === 8 || rawStatus === 'TEACH. CANCEL' || rawStatus === 'TEACH.CANCEL') return 'TEACH_CANCEL';
       if (statusNum === 11 || rawStatus === 'APPROVED') return 'APPROVED';
+      if (statusNum === 13 || rawStatus === 'NO SHOW' || rawStatus === 'NO_SHOW') return 'NO_SHOW';
       if (rawStatus.includes('ABSENT')) return 'TEACH_ABSENT';
       if (rawStatus.includes('MISSED')) return 'MISSED';
       if (rawStatus.includes('NO SHOW')) return 'NO_SHOW';
@@ -627,7 +628,7 @@
         const mins = formatDurationToMinutes(row['duration']);
         const safeRecordId = makeSafeDocId(`${displayName}_${course}`);
 
-        if (paid === 1 && (sType === 'PAYABLE' || sType === 'RESCHEDULED') && sStatus !== 'MISSED') {
+        if (paid === 1 && (sType === 'PAYABLE' || sType === 'RESCHEDULED') && sStatus !== 'MISSED' && sStatus !== 'NO_SHOW') {
           if (!fileOriginalMinsMap[safeRecordId] || mins > fileOriginalMinsMap[safeRecordId]) {
             fileOriginalMinsMap[safeRecordId] = mins;
           }
@@ -681,7 +682,7 @@
           ? (cloudStudentsData[safeRecordId].originalDurationMins || fileOriginalMinsMap[safeRecordId] || currentDurationMins)
           : (fileOriginalMinsMap[safeRecordId] || currentDurationMins);
 
-        // حالات الحضور والغياب
+        // حالات الحضور والغياب (الحالة 13 هي NO SHOW: الطالب لم يحضر إلا جزءاً بسيطاً مثلاً 10 دقائق فلا يُحسب له باقي الوقت)
         const isStudentNoShow = (sStatus === 'NO_SHOW') || (teacherAttended === 1 && studentAttended === 0 && sStatus === 'CONFIRMED');
         const isTeacherAbsent = (sStatus === 'TEACH_ABSENT') || (teacherAttended === 0 && studentAttended === 1 && sStatus === 'CONFIRMED');
 
@@ -699,13 +700,11 @@
         // ب) الحصة MISSED المدفوعة (paid === 1): فحص الحضور والمدة مقابل المدة الأصلية في الداتابيز
         if (paid === 1 && sStatus === 'MISSED') {
           if (teacherAttended === 1 && studentAttended === 1 && currentDurationMins < originalMins && originalMins > 0) {
-            // حضر الطالب والمعلم ولكن لم تستكمل الحصة: يُرد له باقي المدة فقط
             const remainingMins = originalMins - currentDurationMins;
             const remainingCredit = (remainingMins / originalMins) * sellingPrice;
             ledger.durationDiffCredit += remainingCredit;
             ledger.notes.push(`+ ${remainingCredit.toFixed(2)} ج.م (باقي مدة MISSED: حضر ${currentDurationMins}د من ${originalMins}د)`);
           } else if (teacherAttended === 0 && studentAttended === 0) {
-            // لم يحضرها الطالب والمعلم: يُرد كامل سعر الحصة
             ledger.canceledCredit += sellingPrice;
             ledger.notes.push(`+ ${sellingPrice.toFixed(2)} ج.م (حصة MISSED كاملة لم تتم)`);
           } else if (currentDurationMins < originalMins && originalMins > 0) {
@@ -719,16 +718,22 @@
           }
         }
 
-        // ج) خصم Make-up فقط من رصيد التعويضات بنسبة مدتها الفعلية إلى المدة الأصلية للكورس
-        if (sType === 'MAKEUP' && !isPureCancel && sStatus !== 'REJECTED' && !isTeacherAbsent) {
+        // ج) حصة Make-up: إذا أصبحت canceled أو missed بسبب المعهد تبقى/تُضاف لصالح الطالب، وإلا تُخصم بنسبة مدتها الفعلية
+        const isInstituteSideMakeup = (sStatus === 'TEACH_CANCEL' || sStatus === 'TEACH_ABSENT' || isTeacherAbsent);
+        if (sType === 'MAKEUP' && sStatus !== 'REJECTED') {
           const ratio = (originalMins > 0 && currentDurationMins < originalMins) ? (currentDurationMins / originalMins) : 1;
           const actualMakeupValue = sellingPrice * ratio;
-          ledger.makeupUsed += actualMakeupValue;
-          ledger.notes.push(`- ${actualMakeupValue.toFixed(2)} ج.م (تعويض Make-up مدة ${currentDurationMins}د من أصل ${originalMins}د)`);
+          if (isPureCancel || isInstituteSideMakeup || sStatus === 'MISSED') {
+            ledger.canceledCredit += actualMakeupValue;
+            ledger.notes.push(`+ ${actualMakeupValue.toFixed(2)} ج.م (حصة Make-up لم تتم بسبب المعهد - لصالح الطالب)`);
+          } else {
+            ledger.makeupUsed += actualMakeupValue;
+            ledger.notes.push(`- ${actualMakeupValue.toFixed(2)} ج.م (تعويض Make-up مدة ${currentDurationMins}د من أصل ${originalMins}د)`);
+          }
         }
 
-        // د) تقليص مدة حصة مدفوعة مكتملة عن المدة الأصلية في الداتابيز
-        if (paid === 1 && !isPureCancel && !isStudentNoShow && sStatus !== 'MISSED' && (sType === 'PAYABLE' || sType === 'RESCHEDULED')) {
+        // د) تقليص مدة حصة مدفوعة مكتملة عن المدة الأصلية في الداتابيز (لا يُحسب للطالب باقي وقت في حالات NO_SHOW / الحالة 13)
+        if (paid === 1 && !isPureCancel && !isStudentNoShow && sStatus !== 'MISSED' && sStatus !== 'NO_SHOW' && (sType === 'PAYABLE' || sType === 'RESCHEDULED')) {
           if (currentDurationMins < originalMins && originalMins > 0) {
             const diffMins = originalMins - currentDurationMins;
             const diffCredit = (diffMins / originalMins) * sellingPrice;
@@ -758,12 +763,11 @@
 
         if (isTrial === 1 || sType === 'TRIAL' || sType === 'FREE' || sType === 'INTERVIEW' || sType === 'MAKEUP') return;
         if (sStatus === 'STUD_CANCEL' || sStatus === 'TEACH_CANCEL' || sStatus === 'TEACH_ABSENT' || sStatus === 'REJECTED' || sStatus === 'EXPIRED' || sStatus === 'MISSED') return;
-        if (teacherAttended === 0 && studentAttended === 1) return; // غياب المعلم لا يُدفع
+        if (teacherAttended === 0 && studentAttended === 1) return;
         if (cancelTime !== '' && cancelTime !== '-' && cancelTime.toLowerCase() !== 'null') return;
         if (canceled !== '' && canceled !== '0' && canceled.toLowerCase() !== 'false') return;
         if (sType !== 'PAYABLE' && sType !== 'RESCHEDULED') return;
 
-        // إذا كانت NO_SHOW غير مدفوعة ومؤكدة (CONFIRMED) تُحسب على الطالب، أما غير المؤكدة فتُستبعد
         if (sStatus === 'NO_SHOW' && !(teacherAttended === 1 && studentAttended === 0)) return;
 
         const parentName = String(row['parent name'] || '').trim();
