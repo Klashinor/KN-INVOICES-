@@ -6,6 +6,7 @@
   <title>نظام فواتير معهد كن | KN Institute Billing</title>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -47,10 +48,10 @@
     }
     .nav-tab {
       flex: 1;
-      padding: 12px;
+      padding: 12px 8px;
       text-align: center;
       font-weight: 800;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       color: var(--muted);
       cursor: pointer;
       border-bottom: 3px solid transparent;
@@ -62,7 +63,7 @@
       background: var(--primary-light);
     }
 
-    .container { max-width: 650px; margin: 14px auto; padding: 0 10px; }
+    .container { max-width: 720px; margin: 14px auto; padding: 0 10px; }
     
     .control-panel {
       background: var(--card-bg);
@@ -88,17 +89,27 @@
     .upload-title { font-size: 0.9rem; font-weight: 700; color: var(--primary); margin-bottom: 2px; }
     .upload-sub { font-size: 0.72rem; color: var(--muted); }
 
-    .logo-upload-row {
+    .option-toggle-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: #fafafa;
-      padding: 8px 12px;
+      background: #f8fafc;
+      padding: 9px 12px;
       border-radius: 8px;
       border: 1px solid var(--border);
       font-size: 0.78rem;
+      font-weight: 700;
+      color: #1e293b;
+      cursor: pointer;
+      gap: 10px;
     }
-    .logo-upload-row input { font-size: 0.75rem; }
+    .option-toggle-row input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
 
     .filter-bar {
       display: flex;
@@ -106,7 +117,7 @@
       margin-bottom: 14px;
       align-items: center;
     }
-    .filter-bar input {
+    .filter-bar input, .filter-bar select {
       flex: 1;
       padding: 8px 10px;
       border-radius: 8px;
@@ -325,7 +336,7 @@
       font-size: 0.8rem;
       color: #1e293b;
       margin: 8px 0;
-      line-height: 1.75;
+      line-height: 1.8;
     }
     .code-tag {
       background: #e2e8f0;
@@ -346,6 +357,90 @@
       font-weight: 700;
       margin-right: 4px;
     }
+
+    /* ================= أنماط صفحة تحليل الطلاب ================= */
+    .student-profile-card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .sp-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1.5px solid #f1f5f9;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+    .sp-name { font-size: 1rem; font-weight: 800; color: var(--primary); }
+    .sp-meta { font-size: 0.72rem; color: var(--muted); }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .kpi-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+    .kpi-box.green { background: #ecfdf5; border-color: #a7f3d0; }
+    .kpi-box.amber { background: #fffbeb; border-color: #fde68a; }
+    .kpi-box.red { background: #fef2f2; border-color: #fecaca; }
+    .kpi-box.blue { background: #eff6ff; border-color: #bfdbfe; }
+    .kpi-title { font-size: 0.68rem; color: #475569; font-weight: 700; }
+    .kpi-val { font-size: 0.92rem; font-weight: 800; color: #0f172a; margin-top: 2px; direction: ltr; }
+    .charts-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 560px) {
+      .charts-row { grid-template-columns: 1fr; }
+    }
+    .chart-box {
+      background: #fafafa;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .chart-box h4 {
+      margin: 0 0 8px 0;
+      font-size: 0.78rem;
+      color: #334155;
+    }
+    .chart-canvas-wrap {
+      position: relative;
+      height: 190px;
+      width: 100%;
+    }
+    .sp-courses-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.74rem;
+      margin-top: 8px;
+    }
+    .sp-courses-table th {
+      background: #f1f5f9;
+      color: #334155;
+      padding: 6px;
+      text-align: right;
+      font-weight: 800;
+    }
+    .sp-courses-table td {
+      padding: 6px;
+      border-bottom: 1px solid #f1f5f9;
+    }
   </style>
 </head>
 <body>
@@ -357,6 +452,7 @@
 
   <div class="nav-tabs">
     <div class="nav-tab active" id="tab-invoices" onclick="switchTab('invoices')">🧾 صفحة الفواتير</div>
+    <div class="nav-tab" id="tab-students" onclick="switchTab('students')">📊 بيانات الطلاب</div>
     <div class="nav-tab" id="tab-logic" onclick="switchTab('logic')">🧮 قواعد الحساب والحضور</div>
   </div>
 
@@ -369,10 +465,10 @@
         <div class="upload-sub">فحص الحضور، الإلغاءات المدفوعة، نسب مدد Make-up و MISSED</div>
       </label>
 
-      <div class="logo-upload-row">
-        <span>🖼 شعار المعهد (السحابي):</span>
-        <input type="file" id="logoInput" accept="image/*" onchange="uploadLogoToCloud(this)" />
-      </div>
+      <label class="option-toggle-row" title="عند التفعيل يتم حساب مدد الحصص من ملف الـ Export المرفوع حالياً فقط دون الاعتماد على المدة المخزنة في قاعدة البيانات">
+        <span>⏱ الاعتماد على مدة ملف الـ Export فقط (تجاهل المدة المخزنة في الداتابيز)</span>
+        <input type="checkbox" id="useExportDurationOnly" onchange="handleDurationModeChange()" />
+      </label>
     </div>
 
     <div class="filter-bar" id="filterBar" style="display:none;">
@@ -387,24 +483,50 @@
     </div>
   </div>
 
-  <!-- ================= الصفحة الثانية: قواعد الحساب والحضور ================= -->
+  <!-- ================= الصفحة الثانية: بيانات الطلاب والرسوم البيانية ================= -->
+  <div class="container" id="view-students" style="display:none;">
+    <div class="filter-bar" id="studentsFilterBar" style="display:none;">
+      <input type="text" id="studentSearchInput" placeholder="🔍 ابحث باسم الطالب أو الوالد أو البريد الإلكتروني..." oninput="renderStudentsAnalytics()" />
+    </div>
+
+    <div id="studentsAnalyticsContainer">
+      <div class="empty-state">
+        <h3>لا توجد بيانات طلاب معروضة بعد</h3>
+        <p>ارفع ملف الإكسل (Export) من صفحة الفواتير لعرض التقرير الشامل والرسوم البيانية لكل طالب.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= الصفحة الثالثة: قواعد الحساب والحضور ================= -->
   <div class="container" id="view-logic" style="display:none;">
     <div class="formula-card">
-      <h3>1️⃣ قواعد الحضور والغياب (<span class="code-tag">teacher_attended</span> & <span class="code-tag">student_attended</span>)</h3>
+      <h3>1️⃣ القوانين والقواعد العامة للنظام (الحضور، الحالات، المدد، والرصيد)</h3>
       <div class="formula-box">
-        • <b>حضر المعلم وغاب الطالب (<span class="code-tag">teacher=1, student=0</span> أو <span class="code-tag">NO SHOW</span> / <span class="code-tag">status=13</span>):</b> تُحتسب الحصة على الطالب ولا يُمنح أي رصيد تعويضي أو باقي وقت.<br>
-        • <b>حضر الطالب وغاب المعلم (<span class="code-tag">teacher=0, student=1</span> أو <span class="code-tag">TEACH. ABSENT</span>):</b> إذا كانت مدفوعة (<span class="code-tag">paid=1</span>) يُرد كامل ثمنها كرصيد للطالب، وإذا كانت غير مدفوعة تُستبعد من الفاتورة.<br>
-        • <b>حضر الاثنان (<span class="code-tag">teacher=1, student=1</span>) مع حالة <span class="code-tag">MISSED</span>:</b> تُقارن المدة الفعلية بالمدة الأصلية في Firebase ويُضاف <b>باقي المدة فقط</b> لرصيد الطالب.
+        • <b>تصنيف الحالات (<span class="code-tag">status</span>) وأنواع الحصص (<span class="code-tag">session_type</span>):</b><br>
+        &nbsp;&nbsp;- الأنواع: <span class="code-tag">1=TRIAL</span>، <span class="code-tag">2=FREE</span>، <span class="code-tag">3=PAYABLE</span>، <span class="code-tag">4=RESCHEDULED</span>، <span class="code-tag">5=INTERVIEW</span>، <span class="code-tag">6=MAKE-UP</span>.<br>
+        &nbsp;&nbsp;- الحالات: <span class="code-tag">1=PENDING</span>، <span class="code-tag">2=CONFIRMED</span>، <span class="code-tag">4=REJECTED</span>، <span class="code-tag">5=STUD.CANCEL</span>، <span class="code-tag">8=TEACH.CANCEL</span>، <span class="code-tag">11=APPROVED</span>، <span class="code-tag">13=NO SHOW</span>، إضافة إلى <span class="code-tag">MISSED</span> و <span class="code-tag">TEACH.ABSENT</span>.<br>
+        • <b>استبعاد الكورسات المجانية والتجريبية:</b> أي كورس يحتوي على <span class="code-tag">Free Classes</span> أو حصة تجريبية (<span class="code-tag">is_trial=1</span> أو <span class="code-tag">TRIAL / FREE / INTERVIEW</span>) لا يدخل في المطالبات المالية.<br>
+        • <b>قواعد الحضور والغياب (<span class="code-tag">teacher_attended</span> & <span class="code-tag">student_attended</span>):</b><br>
+        &nbsp;&nbsp;- <b>حضر المعلم وغاب الطالب (<span class="code-tag">teacher=1, student=0</span> أو <span class="code-tag">NO SHOW / status=13</span>):</b> تُحتسب الحصة على الطالب بالكامل ولا يُمنح أي رصيد تعويضي أو فرق وقت.<br>
+        &nbsp;&nbsp;- <b>حضر الطالب وغاب المعلم (<span class="code-tag">teacher=0, student=1</span> أو <span class="code-tag">TEACH.ABSENT</span>):</b> إذا كانت مدفوعة (<span class="code-tag">paid=1</span>) يُرد كامل سعرها لرصيد الطالب، وإذا كانت غير مدفوعة تُستبعد من الفاتورة.<br>
+        &nbsp;&nbsp;- <b>حضر الطرفان (<span class="code-tag">teacher=1, student=1</span>) مع <span class="code-tag">MISSED</span> أو تقليص المدة:</b> تُقارن المدة الفعلية بالمدة الأصلية القياسية (من قاعدة البيانات أو من الـ Export حسب الخيار المحدد) ويُضاف <b>باقي المدة فقط</b> لرصيد الطالب بنسبة: <span class="code-tag">(باقي الدقائق ÷ المدة الأصلية) × سعر الحصة</span>.<br>
+        • <b>قواعد الإلغاء والتعويض (<span class="code-tag">Make-up</span> & <span class="code-tag">RESCHEDULED</span>):</b><br>
+        &nbsp;&nbsp;- <b>الإلغاءات المدفوعة (<span class="code-tag">paid=1</span>):</b> يُضاف كامل سعر الحصة الملغية (<span class="code-tag">STUD.CANCEL / TEACH.CANCEL</span>) لرصيد الطالب.<br>
+        &nbsp;&nbsp;- <b>حصة التعويض (<span class="code-tag">Make-up</span>):</b> تُخصم من رصيد تعويضات الطالب بنسبة مدتها الفعلية <span class="code-tag">(مدة Make-up ÷ المدة الأصلية) × سعر الحصة</span>، أما إذا أصبحت <span class="code-tag">MISSED</span> أو أُلغيت بسبب المعهد فتبقى لصالح الطالب ولا تُخصم.<br>
+        &nbsp;&nbsp;- <b>إعادة الجدولة (<span class="code-tag">RESCHEDULED</span>):</b> تعديل لموعد نفس الحصة المدفوعة مسبقاً ولا تُخصم من رصيد التعويضات.
       </div>
     </div>
 
     <div class="formula-card">
-      <h3>2️⃣ معادلة حساب التعويضات (<span class="code-tag">Make-up</span> 🆚 <span class="code-tag">RESCHEDULED</span>)</h3>
+      <h3>2️⃣ معادلات وقواعد استخراج الفاتورة النهائية</h3>
       <div class="formula-box">
-        • <b>الإلغاءات المدفوعة (<span class="code-tag">paid = 1</span>):</b> يُضاف كامل سعر الحصة الملغية لرصيد الطالب.<br>
-        • <b>حصة التعويض (<span class="code-tag">Make-up</span>):</b> تُخصم من رصيد تعويضات الطالب <b>بنسبة مدتها الفعلية</b> إلى المدة الأصلية للكورس، وإذا أصبحت <span class="code-tag">MISSED</span> أو <span class="code-tag">CANCELED</span> بسبب المعهد تبقى لصالح الطالب ولا تُخصم:<br>
-        <span class="code-tag">الخصم = (مدة Make-up ÷ المدة الأصلية للكورس) × سعر الحصة</span><br>
-        • <b>إعادة الجدولة (<span class="code-tag">RESCHEDULED</span>):</b> لا تُخصم من رصيد التعويضات لأنها تعديل لموعد نفس الحصة المدفوعة مسبقاً.
+        • <b>شروط إدراج الحصة في الفاتورة:</b> أن تكون غير مدفوعة (<span class="code-tag">paid = 0</span>)، ونوعها <span class="code-tag">PAYABLE</span> أو <span class="code-tag">RESCHEDULED</span>، وغير ملغاة أو مرفوضة أو منتهية أو <span class="code-tag">MISSED</span>.<br>
+        • <b>التجميع والترقيم السحابي:</b> تُجمع حصص كل طالب/ولي أمر حسب الكورس والمدة والسعر في فاتورة واحدة برقم تسلسلي محفوظ في Firebase (<span class="code-tag">INV-2026-KN-CODE-XXXX-01</span>) ويزداد تلقائياً عند التصدير أو الإرسال.<br>
+        • <b>معادلة حساب إجمالي الفاتورة والرصيد:</b><br>
+        &nbsp;&nbsp;- <span class="code-tag">إجمالي الحصص غير المدفوعة = سعر الحصة بعد الخصم × عدد الحصص</span><br>
+        &nbsp;&nbsp;- <span class="code-tag">إجمالي المدفوعات المتاحة = رصيد الإلغاءات وفروق المدد + المبلغ المدفوع الآن</span><br>
+        &nbsp;&nbsp;- <span class="code-tag">إجمالي المستحق = max(0 , إجمالي الحصص − إجمالي المدفوعات المتاحة)</span><br>
+        &nbsp;&nbsp;- <span class="code-tag">الرصيد الحالي = إجمالي المدفوعات المتاحة − إجمالي الحصص</span> (الموجب رصيد متبقٍ للطالب، والسالب مديونية مستحقة).
       </div>
     </div>
 
@@ -444,7 +566,10 @@
         const settingsDoc = await getDoc(doc(db, "settings", "config"));
         if (settingsDoc.exists()) {
           const data = settingsDoc.data();
-          if (data.logoBase64) window.cachedLogo = data.logoBase64;
+          if (data.logoBase64) {
+            window.cachedLogo = data.logoBase64;
+            if (typeof renderInvoices === 'function' && generatedInvoices.length) renderInvoices();
+          }
           if (data.nextInvoiceNum) window.cloudNextInvoiceNum = parseInt(data.nextInvoiceNum);
         } else {
           await setDoc(doc(db, "settings", "config"), { nextInvoiceNum: 652, prefix: "INV-2026-KN-" });
@@ -460,15 +585,31 @@
   <script>
     let rawRows = [];
     let generatedInvoices = [];
+    let studentProfiles = [];
+    let activeCharts = [];
+    let useExportDurationOnly = false;
     window.cachedLogo = "";
     window.cloudNextInvoiceNum = 652;
 
     function switchTab(tab) {
       document.getElementById('tab-invoices').classList.toggle('active', tab === 'invoices');
+      document.getElementById('tab-students').classList.toggle('active', tab === 'students');
       document.getElementById('tab-logic').classList.toggle('active', tab === 'logic');
+
       document.getElementById('view-invoices').style.display = tab === 'invoices' ? 'block' : 'none';
+      document.getElementById('view-students').style.display = tab === 'students' ? 'block' : 'none';
       document.getElementById('view-logic').style.display = tab === 'logic' ? 'block' : 'none';
+
+      if (tab === 'students') renderStudentsAnalytics();
       if (tab === 'logic') renderLiveAudit();
+    }
+
+    async function handleDurationModeChange() {
+      const cb = document.getElementById('useExportDurationOnly');
+      useExportDurationOnly = cb ? cb.checked : false;
+      if (rawRows.length) {
+        await processCurrentDataWithCloud();
+      }
     }
 
     function renderLiveAudit() {
@@ -480,30 +621,14 @@
       }
       card.style.display = 'block';
       const unpaidCount = generatedInvoices.reduce((acc, inv) => acc + inv.sessions.length, 0);
+      const modeText = useExportDurationOnly ? 'مدد ملف الـ Export فقط (تجاهل المدة المخزنة)' : 'المدة المخزنة في Firebase (الوضع الافتراضي)';
       content.innerHTML = `
         • إجمالي الصفوف في ملف الإكسل: <b>${rawRows.length}</b> صف<br>
+        • عدد الطلاب / أولياء الأمور في الملف: <b>${studentProfiles.length}</b> طالب<br>
         • عدد الفواتير المستخرجة (غير المدفوعة): <b>${generatedInvoices.length}</b> فاتورة (بإجمالي <b>${unpaidCount}</b> حصة)<br>
+        • وضع احتساب المدد الحالي: <b>${modeText}</b><br>
         • رقم الفاتورة التالي في السحابة: <b>${window.cloudNextInvoiceNum}</b>
       `;
-    }
-
-    function uploadLogoToCloud(input) {
-      const file = input.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async function(e) {
-        window.cachedLogo = e.target.result;
-        alert("✨ تم رفع الشعار وحفظه في قاعدة البيانات بنجاح!");
-        renderInvoices();
-        try {
-          if(window.db && window.setDocFunc && window.docRef) {
-            await window.setDocFunc(window.docRef(window.db, "settings", "config"), {
-              logoBase64: window.cachedLogo
-            }, { merge: true });
-          }
-        } catch(err) {}
-      };
-      reader.readAsDataURL(file);
     }
 
     document.getElementById('fileInput').addEventListener('change', function(e) {
@@ -567,7 +692,7 @@
     }
 
     function makeSafeDocId(key) {
-      return key.replace(/[/\\#?|\s]/g, "_");
+      return key.replace(/[/\#?|\s]/g, "_");
     }
 
     function parseStatus(row) {
@@ -599,18 +724,29 @@
       return rawType || 'UNKNOWN';
     }
 
+    function getOriginalMins(safeRecordId, cloudStudentsData, fileOriginalMinsMap, currentDurationMins) {
+      if (useExportDurationOnly) {
+        return fileOriginalMinsMap[safeRecordId] || currentDurationMins;
+      }
+      return cloudStudentsData[safeRecordId]
+        ? (cloudStudentsData[safeRecordId].originalDurationMins || fileOriginalMinsMap[safeRecordId] || currentDurationMins)
+        : (fileOriginalMinsMap[safeRecordId] || currentDurationMins);
+    }
+
     async function processCurrentDataWithCloud() {
       if (!rawRows.length) return;
 
       let cloudStudentsData = {};
-      try {
-        if(window.db && window.getDocsFunc && window.collectionFunc) {
-          const querySnapshot = await window.getDocsFunc(window.collectionFunc(window.db, "students_records"));
-          querySnapshot.forEach((docSnap) => {
-            cloudStudentsData[docSnap.id] = docSnap.data();
-          });
-        }
-      } catch(e) {}
+      if (!useExportDurationOnly) {
+        try {
+          if(window.db && window.getDocsFunc && window.collectionFunc) {
+            const querySnapshot = await window.getDocsFunc(window.collectionFunc(window.db, "students_records"));
+            querySnapshot.forEach((docSnap) => {
+              cloudStudentsData[docSnap.id] = docSnap.data();
+            });
+          }
+        } catch(e) {}
+      }
 
       // 1. تحديد المدة الأصلية القياسية لكل طالب/كورس من الحصص المدفوعة (paid === 1) أولاً
       const fileOriginalMinsMap = {};
@@ -635,12 +771,14 @@
         }
       });
 
-      // حفظ المدة الأصلية في Firebase إذا لم تكن مسجلة مسبقاً
-      for (const [safeRecordId, mins] of Object.entries(fileOriginalMinsMap)) {
-        if (!cloudStudentsData[safeRecordId]) {
-          const [st, cr] = safeRecordId.split('_');
-          saveOriginalDurationToCloud(safeRecordId, st, cr, mins);
-          cloudStudentsData[safeRecordId] = { originalDurationMins: mins };
+      // حفظ المدة الأصلية في Firebase إذا لم تكن مسجلة مسبقاً (فقط في الوضع الافتراضي)
+      if (!useExportDurationOnly) {
+        for (const [safeRecordId, mins] of Object.entries(fileOriginalMinsMap)) {
+          if (!cloudStudentsData[safeRecordId]) {
+            const [st, cr] = safeRecordId.split('_');
+            saveOriginalDurationToCloud(safeRecordId, st, cr, mins);
+            cloudStudentsData[safeRecordId] = { originalDurationMins: mins };
+          }
         }
       }
 
@@ -678,11 +816,8 @@
         const ledger = studentCreditLedger[ledgerKey];
         const safeRecordId = makeSafeDocId(`${displayName}_${course}`);
         const currentDurationMins = formatDurationToMinutes(row['duration']);
-        const originalMins = cloudStudentsData[safeRecordId]
-          ? (cloudStudentsData[safeRecordId].originalDurationMins || fileOriginalMinsMap[safeRecordId] || currentDurationMins)
-          : (fileOriginalMinsMap[safeRecordId] || currentDurationMins);
+        const originalMins = getOriginalMins(safeRecordId, cloudStudentsData, fileOriginalMinsMap, currentDurationMins);
 
-        // حالات الحضور والغياب (الحالة 13 هي NO SHOW: الطالب لم يحضر إلا جزءاً بسيطاً مثلاً 10 دقائق فلا يُحسب له باقي الوقت)
         const isStudentNoShow = (sStatus === 'NO_SHOW') || (teacherAttended === 1 && studentAttended === 0 && sStatus === 'CONFIRMED');
         const isTeacherAbsent = (sStatus === 'TEACH_ABSENT') || (teacherAttended === 0 && studentAttended === 1 && sStatus === 'CONFIRMED');
 
@@ -697,7 +832,7 @@
           ledger.notes.push(`+ ${sellingPrice.toFixed(2)} ج.م (حصة مدفوعة ${currentDurationMins}د - ${reason})`);
         }
 
-        // ب) الحصة MISSED المدفوعة (paid === 1): فحص الحضور والمدة مقابل المدة الأصلية في الداتابيز
+        // ب) الحصة MISSED المدفوعة (paid === 1): فحص الحضور والمدة مقابل المدة الأصلية
         if (paid === 1 && sStatus === 'MISSED') {
           if (teacherAttended === 1 && studentAttended === 1 && currentDurationMins < originalMins && originalMins > 0) {
             const remainingMins = originalMins - currentDurationMins;
@@ -718,7 +853,7 @@
           }
         }
 
-        // ج) حصة Make-up: إذا أصبحت canceled أو missed بسبب المعهد تبقى/تُضاف لصالح الطالب، وإلا تُخصم بنسبة مدتها الفعلية
+        // ج) حصة Make-up
         const isInstituteSideMakeup = (sStatus === 'TEACH_CANCEL' || sStatus === 'TEACH_ABSENT' || isTeacherAbsent);
         if (sType === 'MAKEUP' && sStatus !== 'REJECTED') {
           const ratio = (originalMins > 0 && currentDurationMins < originalMins) ? (currentDurationMins / originalMins) : 1;
@@ -732,7 +867,7 @@
           }
         }
 
-        // د) تقليص مدة حصة مدفوعة مكتملة عن المدة الأصلية في الداتابيز (لا يُحسب للطالب باقي وقت في حالات NO_SHOW / الحالة 13)
+        // د) تقليص مدة حصة مدفوعة مكتملة عن المدة الأصلية
         if (paid === 1 && !isPureCancel && !isStudentNoShow && sStatus !== 'MISSED' && sStatus !== 'NO_SHOW' && (sType === 'PAYABLE' || sType === 'RESCHEDULED')) {
           if (currentDurationMins < originalMins && originalMins > 0) {
             const diffMins = originalMins - currentDurationMins;
@@ -742,6 +877,9 @@
           }
         }
       });
+
+      // حفظ نسخة من دفتر الأرصدة قبل استهلاكه في الفواتير لاستخدامها في صفحة تحليل الطلاب
+      const ledgerSnapshot = JSON.parse(JSON.stringify(studentCreditLedger));
 
       // 3. استخراج الفواتير المستحقة (paid === 0)
       const groups = {};
@@ -823,7 +961,291 @@
       });
 
       generatedInvoices = Object.values(groups);
+      buildStudentProfiles(ledgerSnapshot);
       await assignCloudInvoiceNumbers();
+      if (document.getElementById('view-students').style.display === 'block') {
+        renderStudentsAnalytics();
+      }
+    }
+
+    function buildStudentProfiles(ledgerSnapshot) {
+      const profilesMap = {};
+
+      rawRows.forEach((row) => {
+        const parentName = String(row['parent name'] || '').trim();
+        const studentName = String(row['name'] || '').trim();
+        const displayName = parentName !== '' ? parentName : studentName;
+        if (!displayName) return;
+
+        if (!profilesMap[displayName]) {
+          profilesMap[displayName] = {
+            displayName,
+            studentNames: new Set(),
+            email: String(row['email'] || '-').trim() || '-',
+            nationality: String(row['Nationality'] || '-').trim() || '-',
+            teachers: new Set(),
+            totalSessions: 0,
+            paidSessionsCount: 0,
+            unpaidDueSessionsCount: 0,
+            freeSessionsCount: 0,
+            canceledSessionsCount: 0,
+            missedOrNoShowCount: 0,
+            makeupSessionsCount: 0,
+            totalPaidAmount: 0,
+            totalUnpaidDueAmount: 0,
+            totalMinutes: 0,
+            courses: {}
+          };
+        }
+
+        const p = profilesMap[displayName];
+        if (studentName) p.studentNames.add(studentName);
+        if (p.email === '-' && row['email']) p.email = String(row['email']).trim();
+        if (p.nationality === '-' && row['Nationality']) p.nationality = String(row['Nationality']).trim();
+
+        const teacher = String(row['Teacher'] || '').trim();
+        if (teacher && teacher.toLowerCase() !== 'available teacher') p.teachers.add(teacher);
+
+        const course = String(row['Course'] || 'غير محدد').trim();
+        const paid = Number(row['paid']);
+        const sellingPrice = parseFloat(row['selling_price'] || 0);
+        const sType = parseSessionType(row);
+        const sStatus = parseStatus(row);
+        const isTrial = Number(row['is_trial'] || 0);
+        const cancelTime = String(row['cancel_time'] || '').trim();
+        const canceled = String(row['Canceled'] || '').trim();
+        const teacherAttended = Number(row['teacher_attended'] || 0);
+        const studentAttended = Number(row['student_attended'] || 0);
+        const mins = formatDurationToMinutes(row['duration']);
+
+        p.totalSessions += 1;
+        p.totalMinutes += mins;
+
+        if (!p.courses[course]) {
+          p.courses[course] = {
+            courseName: course,
+            total: 0,
+            paidCount: 0,
+            unpaidCount: 0,
+            canceledCount: 0,
+            paidAmount: 0,
+            unpaidAmount: 0,
+            isFree: course.toLowerCase().includes('free class')
+          };
+        }
+        const cStat = p.courses[course];
+        cStat.total += 1;
+
+        const isFreeRow = course.toLowerCase().includes('free class') || isTrial === 1 || sType === 'FREE' || sType === 'TRIAL' || sType === 'INTERVIEW';
+        const isCanceledRow = (sStatus === 'STUD_CANCEL' || sStatus === 'TEACH_CANCEL' || sStatus === 'TEACH_ABSENT' || sStatus === 'REJECTED' || sStatus === 'EXPIRED') ||
+                              (cancelTime !== '' && cancelTime !== '-' && cancelTime.toLowerCase() !== 'null') ||
+                              (canceled !== '' && canceled !== '0' && canceled.toLowerCase() !== 'false');
+
+        if (sType === 'MAKEUP') p.makeupSessionsCount += 1;
+        if (sStatus === 'MISSED' || sStatus === 'NO_SHOW') p.missedOrNoShowCount += 1;
+
+        if (isFreeRow) {
+          p.freeSessionsCount += 1;
+        } else if (paid === 1) {
+          p.paidSessionsCount += 1;
+          p.totalPaidAmount += sellingPrice;
+          cStat.paidCount += 1;
+          cStat.paidAmount += sellingPrice;
+          if (isCanceledRow) {
+            p.canceledSessionsCount += 1;
+            cStat.canceledCount += 1;
+          }
+        } else if (paid === 0) {
+          if (isCanceledRow || sStatus === 'MISSED' || sType === 'MAKEUP' || (teacherAttended === 0 && studentAttended === 1)) {
+            p.canceledSessionsCount += 1;
+            cStat.canceledCount += 1;
+          } else if (sType === 'PAYABLE' || sType === 'RESCHEDULED') {
+            p.unpaidDueSessionsCount += 1;
+            p.totalUnpaidDueAmount += sellingPrice;
+            cStat.unpaidCount += 1;
+            cStat.unpaidAmount += sellingPrice;
+          }
+        }
+      });
+
+      // ربط الأرصدة التعويضية المحتسبة لكل طالب
+      Object.values(profilesMap).forEach((p) => {
+        let totalCredit = 0;
+        Object.keys(p.courses).forEach((cName) => {
+          const ledger = ledgerSnapshot[`${p.displayName}|||${cName}`];
+          if (ledger) {
+            const netCancel = Math.max(0, ledger.canceledCredit - ledger.makeupUsed);
+            totalCredit += netCancel + ledger.durationDiffCredit;
+          }
+        });
+        p.availableCredit = totalCredit;
+        p.netBalance = (p.availableCredit) - p.totalUnpaidDueAmount;
+        p.studentNamesList = Array.from(p.studentNames).join(' ، ');
+        p.teachersList = Array.from(p.teachers).join(' ، ') || '-';
+      });
+
+      studentProfiles = Object.values(profilesMap);
+    }
+
+    function renderStudentsAnalytics() {
+      const container = document.getElementById('studentsAnalyticsContainer');
+      const filterBar = document.getElementById('studentsFilterBar');
+
+      activeCharts.forEach(ch => ch.destroy());
+      activeCharts = [];
+
+      if (!studentProfiles.length) {
+        filterBar.style.display = 'none';
+        container.innerHTML = `<div class="empty-state"><h3>لا توجد بيانات طلاب معروضة بعد</h3><p>ارفع ملف الإكسل (Export) من صفحة الفواتير لعرض التقرير الشامل والرسوم البيانية لكل طالب.</p></div>`;
+        return;
+      }
+
+      filterBar.style.display = 'flex';
+      const search = (document.getElementById('studentSearchInput').value || '').trim().toLowerCase();
+      const filtered = studentProfiles.filter(p =>
+        p.displayName.toLowerCase().includes(search) ||
+        p.studentNamesList.toLowerCase().includes(search) ||
+        p.email.toLowerCase().includes(search)
+      );
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="empty-state"><h3>لا يوجد طالب مطابق للبحث</h3></div>`;
+        return;
+      }
+
+      let html = '';
+      filtered.forEach((p, idx) => {
+        const hours = (p.totalMinutes / 60).toFixed(1);
+        const courseRows = Object.values(p.courses).map(c => `
+          <tr>
+            <td><b>${c.courseName}</b></td>
+            <td>${c.total}</td>
+            <td>${c.paidCount} (${c.paidAmount.toFixed(2)} ج.م)</td>
+            <td>${c.unpaidCount} (${c.unpaidAmount.toFixed(2)} ج.م)</td>
+            <td>${c.canceledCount}</td>
+          </tr>
+        `).join('');
+
+        html += `
+          <div class="student-profile-card">
+            <div class="sp-header">
+              <div>
+                <div class="sp-name">👤 ${p.displayName}</div>
+                <div class="sp-meta">الطلاب: ${p.studentNamesList || p.displayName} | 🌍 ${p.nationality} | ✉️ ${p.email}</div>
+                <div class="sp-meta">👨‍🏫 المعلمون: ${p.teachersList}</div>
+              </div>
+              <div style="text-align:left;">
+                <span class="${p.netBalance >= 0 ? 'status-paid' : 'status-unpaid'}">
+                  ${p.netBalance >= 0 ? `رصيد متاح: ${p.netBalance.toFixed(2)} ج.م` : `مستحق عليه: ${Math.abs(p.netBalance).toFixed(2)} ج.م`}
+                </span>
+              </div>
+            </div>
+
+            <div class="kpi-grid">
+              <div class="kpi-box green">
+                <div class="kpi-title">💵 إجمالي ما دفعه الطالب</div>
+                <div class="kpi-val">${p.totalPaidAmount.toFixed(2)} ج.م</div>
+              </div>
+              <div class="kpi-box blue">
+                <div class="kpi-title">💰 الرصيد التعويضي المتاح</div>
+                <div class="kpi-val">${p.availableCredit.toFixed(2)} ج.م</div>
+              </div>
+              <div class="kpi-box red">
+                <div class="kpi-title">🧾 إجمالي المستحق غير المدفوع</div>
+                <div class="kpi-val">${p.totalUnpaidDueAmount.toFixed(2)} ج.م</div>
+              </div>
+              <div class="kpi-box amber">
+                <div class="kpi-title">📚 إجمالي الحصص / الساعات</div>
+                <div class="kpi-val">${p.totalSessions} حصة (${hours} س)</div>
+              </div>
+            </div>
+
+            <div class="charts-row">
+              <div class="chart-box">
+                <h4>🍩 توزيع حالات الحصص (${p.totalSessions})</h4>
+                <div class="chart-canvas-wrap">
+                  <canvas id="chart-sessions-${idx}"></canvas>
+                </div>
+              </div>
+              <div class="chart-box">
+                <h4>📊 الملخص المالي للطالب (ج.م)</h4>
+                <div class="chart-canvas-wrap">
+                  <canvas id="chart-finance-${idx}"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <div style="overflow-x:auto;">
+              <table class="sp-courses-table">
+                <thead>
+                  <tr>
+                    <th>الكورس</th>
+                    <th>إجمالي الحصص</th>
+                    <th>المدفوع</th>
+                    <th>غير المدفوع (مستحق)</th>
+                    <th>ملغي / مستبعد</th>
+                  </tr>
+                </thead>
+                <tbody>${courseRows}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+
+      // رسم المخططات البيانية باستخدام Chart.js
+      filtered.forEach((p, idx) => {
+        const sCtx = document.getElementById(`chart-sessions-${idx}`);
+        if (sCtx) {
+          activeCharts.push(new Chart(sCtx, {
+            type: 'doughnut',
+            data: {
+              labels: ['مدفوعة', 'مستحقة (غير مدفوعة)', 'مجانية/تجريبية', 'ملغاة', 'Missed / No Show'],
+              datasets: [{
+                data: [p.paidSessionsCount, p.unpaidDueSessionsCount, p.freeSessionsCount, p.canceledSessionsCount, p.missedOrNoShowCount],
+                backgroundColor: ['#16a34a', '#dc2626', '#2563eb', '#f59e0b', '#64748b'],
+                borderWidth: 1
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { position: 'bottom', labels: { font: { family: 'Cairo', size: 10 }, boxWidth: 10 } }
+              }
+            }
+          }));
+        }
+
+        const fCtx = document.getElementById(`chart-finance-${idx}`);
+        if (fCtx) {
+          activeCharts.push(new Chart(fCtx, {
+            type: 'bar',
+            data: {
+              labels: ['إجمالي المدفوع', 'رصيد التعويضات', 'المستحق حالياً'],
+              datasets: [{
+                label: 'المبلغ (ج.م)',
+                data: [p.totalPaidAmount, p.availableCredit, p.totalUnpaidDueAmount],
+                backgroundColor: ['#1b5e20', '#c59b27', '#dc2626'],
+                borderRadius: 6
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { display: false }
+              },
+              scales: {
+                y: { beginAtZero: true, ticks: { font: { family: 'Cairo', size: 10 } } },
+                x: { ticks: { font: { family: 'Cairo', size: 10 } } }
+              }
+            }
+          }));
+        }
+      });
     }
 
     async function saveOriginalDurationToCloud(safeKey, student, course, mins) {
