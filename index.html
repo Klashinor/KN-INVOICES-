@@ -36,6 +36,15 @@
     }
     .topbar h1 { margin: 0; font-size: 1.1rem; display: flex; align-items: center; gap: 8px; }
     .topbar .badge { background: var(--gold); color: #fff; font-size: 0.7rem; padding: 2px 8px; border-radius: 20px; }
+    .sync-pill {
+      font-size: 0.7rem;
+      background: rgba(255,255,255,0.15);
+      padding: 3px 9px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
     
     .nav-tabs {
       display: flex;
@@ -116,9 +125,11 @@
       gap: 8px;
       margin-bottom: 14px;
       align-items: center;
+      flex-wrap: wrap;
     }
     .filter-bar input, .filter-bar select {
       flex: 1;
+      min-width: 180px;
       padding: 8px 10px;
       border-radius: 8px;
       border: 1px solid #d1d5db;
@@ -127,7 +138,7 @@
     }
     
     .btn {
-      padding: 7px 10px;
+      padding: 7px 11px;
       border-radius: 6px;
       border: none;
       font-weight: 700;
@@ -140,6 +151,7 @@
     }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-whatsapp { background: #25D366; color: #fff; }
+    .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
 
     .invoices-grid {
       display: flex;
@@ -252,6 +264,7 @@
 
     .status-unpaid { background: #fee2e2; color: #991b1b; padding: 1px 6px; border-radius: 8px; font-size: 0.7rem; font-weight: 800; }
     .status-paid { background: #dcfce7; color: #166534; padding: 1px 6px; border-radius: 8px; font-size: 0.7rem; font-weight: 800; }
+    .status-cloud { background: #e0f2fe; color: #075985; padding: 1px 6px; border-radius: 8px; font-size: 0.68rem; font-weight: 800; }
 
     .inline-edit {
       width: 72px;
@@ -359,6 +372,19 @@
     }
 
     /* ================= أنماط صفحة تحليل الطلاب ================= */
+    .students-summary-banner {
+      background: #fff;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+    }
     .student-profile-card {
       background: #fff;
       border-radius: 12px;
@@ -447,7 +473,9 @@
 
   <div class="topbar">
     <h1>🧾 فواتير معهد كُن <span class="badge">KN Institute</span></h1>
-    <div style="font-size: 0.75rem; opacity: 0.9;">النظام المحاسبي المعتمد + Firebase</div>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <span class="sync-pill" id="cloudStatusPill">⏳ جاري المزامنة...</span>
+    </div>
   </div>
 
   <div class="nav-tabs">
@@ -462,7 +490,7 @@
       <label class="upload-box">
         <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" />
         <div class="upload-title">📂 اضغط هنا لرفع ملف الإكسل (Export)</div>
-        <div class="upload-sub">فحص الحضور، الإلغاءات المدفوعة، نسب مدد Make-up و MISSED</div>
+        <div class="upload-sub">فحص الحضور، الإلغاءات المدفوعة، نسب مدد Make-up و MISSED وتحديث سجل الطلاب</div>
       </label>
 
       <label class="option-toggle-row" title="عند التفعيل يتم حساب مدد الحصص من ملف الـ Export المرفوع حالياً فقط دون الاعتماد على المدة المخزنة في قاعدة البيانات">
@@ -485,14 +513,18 @@
 
   <!-- ================= الصفحة الثانية: بيانات الطلاب والرسوم البيانية ================= -->
   <div class="container" id="view-students" style="display:none;">
-    <div class="filter-bar" id="studentsFilterBar" style="display:none;">
-      <input type="text" id="studentSearchInput" placeholder="🔍 ابحث باسم الطالب أو الوالد أو البريد الإلكتروني..." oninput="renderStudentsAnalytics()" />
+    <div class="students-summary-banner" id="studentsSummaryBanner">
+      <span id="studentsSourceInfo">🗄 يتم عرض جميع الطلاب المسجلين في قاعدة البيانات (متاح بدون إنترنت)</span>
+      <button class="btn btn-outline" onclick="refreshCloudStudents(true)">🔄 تحديث من السحابة</button>
+    </div>
+
+    <div class="filter-bar" id="studentsFilterBar">
+      <input type="text" id="studentSearchInput" placeholder="🔍 ابحث باسم الطالب أو الوالد أو الكورس أو البريد..." oninput="renderStudentsAnalytics()" />
     </div>
 
     <div id="studentsAnalyticsContainer">
       <div class="empty-state">
-        <h3>لا توجد بيانات طلاب معروضة بعد</h3>
-        <p>ارفع ملف الإكسل (Export) من صفحة الفواتير لعرض التقرير الشامل والرسوم البيانية لكل طالب.</p>
+        <h3>⏳ جاري تحميل بيانات الطلاب المسجلين...</h3>
       </div>
     </div>
   </div>
@@ -536,10 +568,10 @@
     </div>
   </div>
 
-  <!-- Firebase SDK Setup -->
+  <!-- Firebase SDK Setup with Offline IndexedDB Persistence -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-    import { getFirestore, doc, getDoc, setDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, collection, getDocs, enableIndexedDbPersistence } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyATM7pLlitY8cY5O9qo1gfyCgXV0qA3n0c",
@@ -554,6 +586,13 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
+    // تفعيل التخزين المحلي في المتصفح (Offline Persistence) للعمل بدون إنترنت
+    try {
+      await enableIndexedDbPersistence(db);
+    } catch (err) {
+      // قد يكون مفعلاً في تبويب آخر أو غير مدعوم
+    }
+
     window.db = db;
     window.docRef = doc;
     window.getDocFunc = getDoc;
@@ -561,35 +600,67 @@
     window.collectionFunc = collection;
     window.getDocsFunc = getDocs;
 
-    async function initCloudConfig() {
+    async function initCloudConfigAndStudents() {
+      const pill = document.getElementById('cloudStatusPill');
       try {
         const settingsDoc = await getDoc(doc(db, "settings", "config"));
         if (settingsDoc.exists()) {
           const data = settingsDoc.data();
           if (data.logoBase64) {
             window.cachedLogo = data.logoBase64;
+            localStorage.setItem('kn_cached_logo', data.logoBase64);
             if (typeof renderInvoices === 'function' && generatedInvoices.length) renderInvoices();
           }
-          if (data.nextInvoiceNum) window.cloudNextInvoiceNum = parseInt(data.nextInvoiceNum);
-        } else {
+          if (data.nextInvoiceNum) {
+            window.cloudNextInvoiceNum = parseInt(data.nextInvoiceNum);
+            localStorage.setItem('kn_next_inv_num', String(window.cloudNextInvoiceNum));
+          }
+        } else if (navigator.onLine) {
           await setDoc(doc(db, "settings", "config"), { nextInvoiceNum: 652, prefix: "INV-2026-KN-" });
           window.cloudNextInvoiceNum = 652;
         }
+        if (pill) pill.textContent = navigator.onLine ? "🟢 متصل + مخزن محلياً" : "🟠 وضع أوفلاين (بيانات محفوظة)";
       } catch(e) {
-        window.cloudNextInvoiceNum = 652;
+        window.cachedLogo = localStorage.getItem('kn_cached_logo') || "";
+        window.cloudNextInvoiceNum = parseInt(localStorage.getItem('kn_next_inv_num') || '652');
+        if (pill) pill.textContent = "🟠 وضع أوفلاين (ذاكرة محلية)";
+      }
+
+      // جلب جميع الطلاب المسجلين في الداتابيز تلقائياً بمجرد فتح الصفحة
+      if (typeof window.refreshCloudStudents === 'function') {
+        await window.refreshCloudStudents(false);
       }
     }
-    initCloudConfig();
+
+    window.addEventListener('online', () => {
+      const pill = document.getElementById('cloudStatusPill');
+      if (pill) pill.textContent = "🟢 متصل + مخزن محلياً";
+    });
+    window.addEventListener('offline', () => {
+      const pill = document.getElementById('cloudStatusPill');
+      if (pill) pill.textContent = "🟠 وضع أوفلاين (بيانات محفوظة)";
+    });
+
+    initCloudConfigAndStudents();
   </script>
 
   <script>
     let rawRows = [];
     let generatedInvoices = [];
-    let studentProfiles = [];
+    let excelStudentProfiles = [];
+    let cloudStudentProfiles = [];
     let activeCharts = [];
     let useExportDurationOnly = false;
-    window.cachedLogo = "";
-    window.cloudNextInvoiceNum = 652;
+    window.cachedLogo = localStorage.getItem('kn_cached_logo') || "";
+    window.cloudNextInvoiceNum = parseInt(localStorage.getItem('kn_next_inv_num') || '652');
+
+    // تحميل النسخة المخزنة محلياً فوراً قبل حتى اكتمال اتصال Firebase
+    try {
+      const savedProfiles = localStorage.getItem('kn_student_profiles_cache');
+      if (savedProfiles) {
+        cloudStudentProfiles = JSON.parse(savedProfiles);
+      }
+    } catch(e) {}
 
     function switchTab(tab) {
       document.getElementById('tab-invoices').classList.toggle('active', tab === 'invoices');
@@ -600,7 +671,13 @@
       document.getElementById('view-students').style.display = tab === 'students' ? 'block' : 'none';
       document.getElementById('view-logic').style.display = tab === 'logic' ? 'block' : 'none';
 
-      if (tab === 'students') renderStudentsAnalytics();
+      if (tab === 'students') {
+        if (!cloudStudentProfiles.length && !excelStudentProfiles.length) {
+          refreshCloudStudents(false);
+        } else {
+          renderStudentsAnalytics();
+        }
+      }
       if (tab === 'logic') renderLiveAudit();
     }
 
@@ -610,6 +687,100 @@
       if (rawRows.length) {
         await processCurrentDataWithCloud();
       }
+    }
+
+    // جلب وبناء ملفات الطلاب من قاعدة بيانات Firebase (students_records + student_profiles)
+    window.refreshCloudStudents = async function(forceRender = true) {
+      const groupedByStudent = {};
+
+      // 1. قراءة سجل المدة والكورسات الأساسي (students_records)
+      try {
+        if (window.db && window.getDocsFunc && window.collectionFunc) {
+          const snap = await window.getDocsFunc(window.collectionFunc(window.db, "students_records"));
+          snap.forEach((docSnap) => {
+            const d = docSnap.data();
+            const rawName = String(d.studentName || docSnap.id.split('_')[0] || '').trim();
+            const courseName = String(d.courseName || docSnap.id.split('_').slice(1).join(' ') || 'كورس مسجل').trim();
+            if (!rawName) return;
+
+            if (!groupedByStudent[rawName]) {
+              groupedByStudent[rawName] = {
+                displayName: rawName,
+                studentNamesList: rawName,
+                email: d.email || '-',
+                nationality: d.nationality || '-',
+                teachersList: d.teachersList || '-',
+                totalSessions: d.totalSessions || 0,
+                paidSessionsCount: d.paidSessionsCount || 0,
+                unpaidDueSessionsCount: d.unpaidDueSessionsCount || 0,
+                freeSessionsCount: d.freeSessionsCount || 0,
+                canceledSessionsCount: d.canceledSessionsCount || 0,
+                missedOrNoShowCount: d.missedOrNoShowCount || 0,
+                totalPaidAmount: d.totalPaidAmount || 0,
+                totalUnpaidDueAmount: d.totalUnpaidDueAmount || 0,
+                availableCredit: d.availableCredit || 0,
+                netBalance: d.netBalance || 0,
+                totalMinutes: d.totalMinutes || 0,
+                isFromCloudOnly: true,
+                courses: {}
+              };
+            }
+            const p = groupedByStudent[rawName];
+            if (!p.courses[courseName]) {
+              p.courses[courseName] = {
+                courseName: courseName,
+                originalDurationMins: d.originalDurationMins || 30,
+                total: d.courseTotalSessions || 0,
+                paidCount: d.coursePaidCount || 0,
+                unpaidCount: d.courseUnpaidCount || 0,
+                canceledCount: d.courseCanceledCount || 0,
+                paidAmount: d.coursePaidAmount || 0,
+                unpaidAmount: d.courseUnpaidAmount || 0
+              };
+            }
+          });
+
+          // 2. قراءة الملخصات المالية الكاملة المخزنة في (student_profiles) ودمجها
+          const profilesSnap = await window.getDocsFunc(window.collectionFunc(window.db, "student_profiles"));
+          profilesSnap.forEach((docSnap) => {
+            const prof = docSnap.data();
+            if (!prof || !prof.displayName) return;
+            const existingCourses = groupedByStudent[prof.displayName] ? groupedByStudent[prof.displayName].courses : {};
+            groupedByStudent[prof.displayName] = {
+              ...prof,
+              courses: { ...existingCourses, ...(prof.courses || {}) },
+              isFromCloudOnly: true
+            };
+          });
+        }
+      } catch (e) {
+        // في حالة عدم توفر الاتصال أو فشل الجلب، نعتمد على الكاش المحلي
+      }
+
+      const fetchedList = Object.values(groupedByStudent);
+      if (fetchedList.length > 0) {
+        cloudStudentProfiles = fetchedList;
+        try {
+          localStorage.setItem('kn_student_profiles_cache', JSON.stringify(cloudStudentProfiles));
+        } catch(e) {}
+      }
+
+      if (forceRender || document.getElementById('view-students').style.display === 'block') {
+        renderStudentsAnalytics();
+      }
+    };
+
+    function getMergedStudentProfiles() {
+      const map = {};
+      // ابدأ بالطلاب المخزنين في الداتابيز / الكاش المحلي
+      cloudStudentProfiles.forEach(p => {
+        map[p.displayName] = { ...p };
+      });
+      // ادمج وحدث بالبيانات الحية من ملف الإكسل المرفوع حالياً (إن وجد)
+      excelStudentProfiles.forEach(p => {
+        map[p.displayName] = { ...p, isFromCloudOnly: false };
+      });
+      return Object.values(map);
     }
 
     function renderLiveAudit() {
@@ -624,7 +795,8 @@
       const modeText = useExportDurationOnly ? 'مدد ملف الـ Export فقط (تجاهل المدة المخزنة)' : 'المدة المخزنة في Firebase (الوضع الافتراضي)';
       content.innerHTML = `
         • إجمالي الصفوف في ملف الإكسل: <b>${rawRows.length}</b> صف<br>
-        • عدد الطلاب / أولياء الأمور في الملف: <b>${studentProfiles.length}</b> طالب<br>
+        • عدد الطلاب / أولياء الأمور في الملف: <b>${excelStudentProfiles.length}</b> طالب<br>
+        • إجمالي الطلاب المسجلين في الداتابيز: <b>${getMergedStudentProfiles().length}</b> طالب<br>
         • عدد الفواتير المستخرجة (غير المدفوعة): <b>${generatedInvoices.length}</b> فاتورة (بإجمالي <b>${unpaidCount}</b> حصة)<br>
         • وضع احتساب المدد الحالي: <b>${modeText}</b><br>
         • رقم الفاتورة التالي في السحابة: <b>${window.cloudNextInvoiceNum}</b>
@@ -750,6 +922,7 @@
 
       // 1. تحديد المدة الأصلية القياسية لكل طالب/كورس من الحصص المدفوعة (paid === 1) أولاً
       const fileOriginalMinsMap = {};
+      const recordMetaMap = {};
       rawRows.forEach((row) => {
         const course = String(row['Course'] || '').trim();
         if (!course || course.toLowerCase().includes('free classes')) return;
@@ -763,6 +936,7 @@
         const sStatus = parseStatus(row);
         const mins = formatDurationToMinutes(row['duration']);
         const safeRecordId = makeSafeDocId(`${displayName}_${course}`);
+        recordMetaMap[safeRecordId] = { displayName, course };
 
         if (paid === 1 && (sType === 'PAYABLE' || sType === 'RESCHEDULED') && sStatus !== 'MISSED' && sStatus !== 'NO_SHOW') {
           if (!fileOriginalMinsMap[safeRecordId] || mins > fileOriginalMinsMap[safeRecordId]) {
@@ -775,8 +949,8 @@
       if (!useExportDurationOnly) {
         for (const [safeRecordId, mins] of Object.entries(fileOriginalMinsMap)) {
           if (!cloudStudentsData[safeRecordId]) {
-            const [st, cr] = safeRecordId.split('_');
-            saveOriginalDurationToCloud(safeRecordId, st, cr, mins);
+            const meta = recordMetaMap[safeRecordId] || { displayName: safeRecordId.split('_')[0], course: safeRecordId.split('_')[1] };
+            saveOriginalDurationToCloud(safeRecordId, meta.displayName, meta.course, mins);
             cloudStudentsData[safeRecordId] = { originalDurationMins: mins };
           }
         }
@@ -825,14 +999,12 @@
                              ((cancelTime !== '' && cancelTime !== '-' && cancelTime.toLowerCase() !== 'null') && sStatus !== 'MISSED' && sStatus !== 'REJECTED' && !isStudentNoShow) ||
                              ((isCanceledField !== '' && isCanceledField !== '0' && isCanceledField.toLowerCase() !== 'false') && sStatus !== 'MISSED' && sStatus !== 'REJECTED' && !isStudentNoShow);
 
-        // أ) الإلغاء الكامل أو غياب المعلم لحصة مدفوعة (paid === 1): يُرد كامل سعر الحصة كرصيد
         if (paid === 1 && isPureCancel && !isStudentNoShow && sStatus !== 'REJECTED') {
           ledger.canceledCredit += sellingPrice;
           const reason = isTeacherAbsent ? 'غياب المعلم' : sStatus;
           ledger.notes.push(`+ ${sellingPrice.toFixed(2)} ج.م (حصة مدفوعة ${currentDurationMins}د - ${reason})`);
         }
 
-        // ب) الحصة MISSED المدفوعة (paid === 1): فحص الحضور والمدة مقابل المدة الأصلية
         if (paid === 1 && sStatus === 'MISSED') {
           if (teacherAttended === 1 && studentAttended === 1 && currentDurationMins < originalMins && originalMins > 0) {
             const remainingMins = originalMins - currentDurationMins;
@@ -853,7 +1025,6 @@
           }
         }
 
-        // ج) حصة Make-up
         const isInstituteSideMakeup = (sStatus === 'TEACH_CANCEL' || sStatus === 'TEACH_ABSENT' || isTeacherAbsent);
         if (sType === 'MAKEUP' && sStatus !== 'REJECTED') {
           const ratio = (originalMins > 0 && currentDurationMins < originalMins) ? (currentDurationMins / originalMins) : 1;
@@ -867,7 +1038,6 @@
           }
         }
 
-        // د) تقليص مدة حصة مدفوعة مكتملة عن المدة الأصلية
         if (paid === 1 && !isPureCancel && !isStudentNoShow && sStatus !== 'MISSED' && sStatus !== 'NO_SHOW' && (sType === 'PAYABLE' || sType === 'RESCHEDULED')) {
           if (currentDurationMins < originalMins && originalMins > 0) {
             const diffMins = originalMins - currentDurationMins;
@@ -878,7 +1048,6 @@
         }
       });
 
-      // حفظ نسخة من دفتر الأرصدة قبل استهلاكه في الفواتير لاستخدامها في صفحة تحليل الطلاب
       const ledgerSnapshot = JSON.parse(JSON.stringify(studentCreditLedger));
 
       // 3. استخراج الفواتير المستحقة (paid === 0)
@@ -961,14 +1130,14 @@
       });
 
       generatedInvoices = Object.values(groups);
-      buildStudentProfiles(ledgerSnapshot);
+      await buildAndPersistStudentProfiles(ledgerSnapshot);
       await assignCloudInvoiceNumbers();
       if (document.getElementById('view-students').style.display === 'block') {
         renderStudentsAnalytics();
       }
     }
 
-    function buildStudentProfiles(ledgerSnapshot) {
+    async function buildAndPersistStudentProfiles(ledgerSnapshot) {
       const profilesMap = {};
 
       rawRows.forEach((row) => {
@@ -1030,11 +1199,13 @@
             canceledCount: 0,
             paidAmount: 0,
             unpaidAmount: 0,
+            originalDurationMins: mins,
             isFree: course.toLowerCase().includes('free class')
           };
         }
         const cStat = p.courses[course];
         cStat.total += 1;
+        if (mins > cStat.originalDurationMins) cStat.originalDurationMins = mins;
 
         const isFreeRow = course.toLowerCase().includes('free class') || isTrial === 1 || sType === 'FREE' || sType === 'TRIAL' || sType === 'INTERVIEW';
         const isCanceledRow = (sStatus === 'STUD_CANCEL' || sStatus === 'TEACH_CANCEL' || sStatus === 'TEACH_ABSENT' || sStatus === 'REJECTED' || sStatus === 'EXPIRED') ||
@@ -1068,8 +1239,8 @@
         }
       });
 
-      // ربط الأرصدة التعويضية المحتسبة لكل طالب
-      Object.values(profilesMap).forEach((p) => {
+      const serializableProfiles = [];
+      for (const p of Object.values(profilesMap)) {
         let totalCredit = 0;
         Object.keys(p.courses).forEach((cName) => {
           const ledger = ledgerSnapshot[`${p.displayName}|||${cName}`];
@@ -1078,34 +1249,75 @@
             totalCredit += netCancel + ledger.durationDiffCredit;
           }
         });
-        p.availableCredit = totalCredit;
-        p.netBalance = (p.availableCredit) - p.totalUnpaidDueAmount;
-        p.studentNamesList = Array.from(p.studentNames).join(' ، ');
-        p.teachersList = Array.from(p.teachers).join(' ، ') || '-';
-      });
+        const cleanProfile = {
+          displayName: p.displayName,
+          studentNamesList: Array.from(p.studentNames).join(' ، '),
+          email: p.email,
+          nationality: p.nationality,
+          teachersList: Array.from(p.teachers).join(' ، ') || '-',
+          totalSessions: p.totalSessions,
+          paidSessionsCount: p.paidSessionsCount,
+          unpaidDueSessionsCount: p.unpaidDueSessionsCount,
+          freeSessionsCount: p.freeSessionsCount,
+          canceledSessionsCount: p.canceledSessionsCount,
+          missedOrNoShowCount: p.missedOrNoShowCount,
+          makeupSessionsCount: p.makeupSessionsCount,
+          totalPaidAmount: p.totalPaidAmount,
+          totalUnpaidDueAmount: p.totalUnpaidDueAmount,
+          availableCredit: totalCredit,
+          netBalance: totalCredit - p.totalUnpaidDueAmount,
+          totalMinutes: p.totalMinutes,
+          courses: p.courses,
+          updatedAt: new Date().toISOString()
+        };
+        serializableProfiles.push(cleanProfile);
 
-      studentProfiles = Object.values(profilesMap);
+        // حفظ ملخص الطالب في Firebase + الكاش المحلي ليبقى متاحاً دائماً بدون رفع ملف
+        try {
+          if (window.db && window.setDocFunc && window.docRef) {
+            const safeProfId = makeSafeDocId(cleanProfile.displayName);
+            window.setDocFunc(window.docRef(window.db, "student_profiles", safeProfId), cleanProfile, { merge: true });
+          }
+        } catch(e) {}
+      }
+
+      excelStudentProfiles = serializableProfiles;
+      const merged = getMergedStudentProfiles();
+      try {
+        localStorage.setItem('kn_student_profiles_cache', JSON.stringify(merged));
+      } catch(e) {}
     }
 
     function renderStudentsAnalytics() {
       const container = document.getElementById('studentsAnalyticsContainer');
-      const filterBar = document.getElementById('studentsFilterBar');
+      const sourceInfo = document.getElementById('studentsSourceInfo');
 
       activeCharts.forEach(ch => ch.destroy());
       activeCharts = [];
 
-      if (!studentProfiles.length) {
-        filterBar.style.display = 'none';
-        container.innerHTML = `<div class="empty-state"><h3>لا توجد بيانات طلاب معروضة بعد</h3><p>ارفع ملف الإكسل (Export) من صفحة الفواتير لعرض التقرير الشامل والرسوم البيانية لكل طالب.</p></div>`;
+      const allStudents = getMergedStudentProfiles();
+
+      if (sourceInfo) {
+        const liveCount = excelStudentProfiles.length;
+        const totalCount = allStudents.length;
+        if (liveCount > 0) {
+          sourceInfo.innerHTML = `📊 عرض <b>${totalCount}</b> طالب (${liveCount} من الملف الحالي + المسجلين في الداتابيز)`;
+        } else {
+          sourceInfo.innerHTML = `🗄 عرض <b>${totalCount}</b> طالب مسجلين في قاعدة البيانات (بدون الحاجة لرفع فواتير)`;
+        }
+      }
+
+      if (!allStudents.length) {
+        container.innerHTML = `<div class="empty-state"><h3>لا يوجد طلاب مسجلون في قاعدة البيانات بعد</h3><p>ارفع ملف الإكسل (Export) مرة واحدة ليتم حفظ بيانات جميع الطلاب تلقائياً وعرضها هنا دائماً.</p></div>`;
         return;
       }
 
-      filterBar.style.display = 'flex';
       const search = (document.getElementById('studentSearchInput').value || '').trim().toLowerCase();
-      const filtered = studentProfiles.filter(p =>
-        p.displayName.toLowerCase().includes(search) ||
-        p.studentNamesList.toLowerCase().includes(search) ||
-        p.email.toLowerCase().includes(search)
+      const filtered = allStudents.filter(p =>
+        (p.displayName || '').toLowerCase().includes(search) ||
+        (p.studentNamesList || '').toLowerCase().includes(search) ||
+        (p.email || '').toLowerCase().includes(search) ||
+        Object.keys(p.courses || {}).some(c => c.toLowerCase().includes(search))
       );
 
       if (!filtered.length) {
@@ -1115,28 +1327,38 @@
 
       let html = '';
       filtered.forEach((p, idx) => {
-        const hours = (p.totalMinutes / 60).toFixed(1);
-        const courseRows = Object.values(p.courses).map(c => `
-          <tr>
-            <td><b>${c.courseName}</b></td>
-            <td>${c.total}</td>
-            <td>${c.paidCount} (${c.paidAmount.toFixed(2)} ج.م)</td>
-            <td>${c.unpaidCount} (${c.unpaidAmount.toFixed(2)} ج.م)</td>
-            <td>${c.canceledCount}</td>
-          </tr>
-        `).join('');
+        const hours = ((p.totalMinutes || 0) / 60).toFixed(1);
+        const coursesList = Object.values(p.courses || {});
+        const hasSessionStats = (p.totalSessions || 0) > 0;
+
+        const courseRows = coursesList.length
+          ? coursesList.map(c => `
+              <tr>
+                <td><b>${c.courseName}</b></td>
+                <td>${c.originalDurationMins ? c.originalDurationMins + ' د' : '-'}</td>
+                <td>${c.total || 0}</td>
+                <td>${c.paidCount || 0} (${(c.paidAmount || 0).toFixed(2)} ج.م)</td>
+                <td>${c.unpaidCount || 0} (${(c.unpaidAmount || 0).toFixed(2)} ج.م)</td>
+                <td>${c.canceledCount || 0}</td>
+              </tr>
+            `).join('')
+          : `<tr><td colspan="6" style="text-align:center; color:#6b7280;">لا توجد تفاصيل حصص مسجلة</td></tr>`;
+
+        const sourceTag = p.isFromCloudOnly
+          ? `<span class="status-cloud">مسجل بالداتابيز ☁️</span>`
+          : `<span class="status-paid">محدّث من الملف ✓</span>`;
 
         html += `
           <div class="student-profile-card">
             <div class="sp-header">
               <div>
-                <div class="sp-name">👤 ${p.displayName}</div>
-                <div class="sp-meta">الطلاب: ${p.studentNamesList || p.displayName} | 🌍 ${p.nationality} | ✉️ ${p.email}</div>
-                <div class="sp-meta">👨‍🏫 المعلمون: ${p.teachersList}</div>
+                <div class="sp-name">👤 ${p.displayName} ${sourceTag}</div>
+                <div class="sp-meta">الطلاب: ${p.studentNamesList || p.displayName} | 🌍 ${p.nationality || '-'} | ✉️ ${p.email || '-'}</div>
+                <div class="sp-meta">👨‍🏫 المعلمون: ${p.teachersList || '-'}</div>
               </div>
               <div style="text-align:left;">
-                <span class="${p.netBalance >= 0 ? 'status-paid' : 'status-unpaid'}">
-                  ${p.netBalance >= 0 ? `رصيد متاح: ${p.netBalance.toFixed(2)} ج.م` : `مستحق عليه: ${Math.abs(p.netBalance).toFixed(2)} ج.م`}
+                <span class="${(p.netBalance || 0) >= 0 ? 'status-paid' : 'status-unpaid'}">
+                  ${(p.netBalance || 0) >= 0 ? `رصيد متاح: ${(p.netBalance || 0).toFixed(2)} ج.م` : `مستحق عليه: ${Math.abs(p.netBalance || 0).toFixed(2)} ج.م`}
                 </span>
               </div>
             </div>
@@ -1144,22 +1366,23 @@
             <div class="kpi-grid">
               <div class="kpi-box green">
                 <div class="kpi-title">💵 إجمالي ما دفعه الطالب</div>
-                <div class="kpi-val">${p.totalPaidAmount.toFixed(2)} ج.م</div>
+                <div class="kpi-val">${(p.totalPaidAmount || 0).toFixed(2)} ج.م</div>
               </div>
               <div class="kpi-box blue">
                 <div class="kpi-title">💰 الرصيد التعويضي المتاح</div>
-                <div class="kpi-val">${p.availableCredit.toFixed(2)} ج.م</div>
+                <div class="kpi-val">${(p.availableCredit || 0).toFixed(2)} ج.م</div>
               </div>
               <div class="kpi-box red">
                 <div class="kpi-title">🧾 إجمالي المستحق غير المدفوع</div>
-                <div class="kpi-val">${p.totalUnpaidDueAmount.toFixed(2)} ج.م</div>
+                <div class="kpi-val">${(p.totalUnpaidDueAmount || 0).toFixed(2)} ج.م</div>
               </div>
               <div class="kpi-box amber">
                 <div class="kpi-title">📚 إجمالي الحصص / الساعات</div>
-                <div class="kpi-val">${p.totalSessions} حصة (${hours} س)</div>
+                <div class="kpi-val">${p.totalSessions || 0} حصة (${hours} س)</div>
               </div>
             </div>
 
+            ${hasSessionStats ? `
             <div class="charts-row">
               <div class="chart-box">
                 <h4>🍩 توزيع حالات الحصص (${p.totalSessions})</h4>
@@ -1174,15 +1397,17 @@
                 </div>
               </div>
             </div>
+            ` : `<div style="font-size:0.74rem; color:#6b7280; background:#f8fafc; padding:8px 10px; border-radius:8px; margin-bottom:10px; text-align:center;">ℹ️ هذا الطالب مسجل بقاعدة البيانات بمدده القياسية، وستظهر الرسوم البيانية المالية التفصيلية تلقائياً عند معالجة أول ملف Export له.</div>`}
 
             <div style="overflow-x:auto;">
               <table class="sp-courses-table">
                 <thead>
                   <tr>
                     <th>الكورس</th>
+                    <th>المدة القياسية</th>
                     <th>إجمالي الحصص</th>
                     <th>المدفوع</th>
-                    <th>غير المدفوع (مستحق)</th>
+                    <th>غير المدفوع</th>
                     <th>ملغي / مستبعد</th>
                   </tr>
                 </thead>
@@ -1195,8 +1420,9 @@
 
       container.innerHTML = html;
 
-      // رسم المخططات البيانية باستخدام Chart.js
       filtered.forEach((p, idx) => {
+        if ((p.totalSessions || 0) <= 0) return;
+
         const sCtx = document.getElementById(`chart-sessions-${idx}`);
         if (sCtx) {
           activeCharts.push(new Chart(sCtx, {
@@ -1204,7 +1430,13 @@
             data: {
               labels: ['مدفوعة', 'مستحقة (غير مدفوعة)', 'مجانية/تجريبية', 'ملغاة', 'Missed / No Show'],
               datasets: [{
-                data: [p.paidSessionsCount, p.unpaidDueSessionsCount, p.freeSessionsCount, p.canceledSessionsCount, p.missedOrNoShowCount],
+                data: [
+                  p.paidSessionsCount || 0,
+                  p.unpaidDueSessionsCount || 0,
+                  p.freeSessionsCount || 0,
+                  p.canceledSessionsCount || 0,
+                  p.missedOrNoShowCount || 0
+                ],
                 backgroundColor: ['#16a34a', '#dc2626', '#2563eb', '#f59e0b', '#64748b'],
                 borderWidth: 1
               }]
@@ -1227,7 +1459,7 @@
               labels: ['إجمالي المدفوع', 'رصيد التعويضات', 'المستحق حالياً'],
               datasets: [{
                 label: 'المبلغ (ج.م)',
-                data: [p.totalPaidAmount, p.availableCredit, p.totalUnpaidDueAmount],
+                data: [p.totalPaidAmount || 0, p.availableCredit || 0, p.totalUnpaidDueAmount || 0],
                 backgroundColor: ['#1b5e20', '#c59b27', '#dc2626'],
                 borderRadius: 6
               }]
@@ -1270,9 +1502,11 @@
             if (settingsDoc.data().nextInvoiceNum) {
               nextNum = parseInt(settingsDoc.data().nextInvoiceNum);
               window.cloudNextInvoiceNum = nextNum;
+              localStorage.setItem('kn_next_inv_num', String(nextNum));
             }
             if (settingsDoc.data().logoBase64 && !window.cachedLogo) {
               window.cachedLogo = settingsDoc.data().logoBase64;
+              localStorage.setItem('kn_cached_logo', window.cachedLogo);
             }
           }
         }
@@ -1302,6 +1536,7 @@
         const nextAvailable = seqNum + 1;
         if (nextAvailable > window.cloudNextInvoiceNum) {
           window.cloudNextInvoiceNum = nextAvailable;
+          localStorage.setItem('kn_next_inv_num', String(nextAvailable));
           try {
             if(window.db && window.setDocFunc && window.docRef) {
               await window.setDocFunc(window.docRef(window.db, "settings", "config"), {
