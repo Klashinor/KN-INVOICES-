@@ -73,7 +73,7 @@
     }
 
     .container { max-width: 720px; margin: 14px auto; padding: 0 10px; }
-    .container-wide { max-width: 1120px; margin: 14px auto; padding: 0 12px; }
+    .container-wide { max-width: 1180px; margin: 14px auto; padding: 0 12px; }
     
     .control-panel {
       background: var(--card-bg);
@@ -149,10 +149,13 @@
       align-items: center;
       justify-content: center;
       gap: 5px;
+      transition: opacity 0.15s;
     }
+    .btn:hover { opacity: 0.9; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-whatsapp { background: #25D366; color: #fff; }
     .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+    .btn-gold { background: var(--gold); color: #fff; }
 
     .invoices-grid {
       display: flex;
@@ -267,6 +270,7 @@
     .status-paid { background: #dcfce7; color: #166534; padding: 2px 7px; border-radius: 8px; font-size: 0.7rem; font-weight: 800; }
     .status-cloud { background: #e0f2fe; color: #075985; padding: 2px 7px; border-radius: 8px; font-size: 0.68rem; font-weight: 800; }
     .status-warn { background: #fef3c7; color: #92400e; padding: 2px 7px; border-radius: 8px; font-size: 0.68rem; font-weight: 800; }
+    .status-free { background: #f3e8ff; color: #6b21a8; padding: 2px 7px; border-radius: 8px; font-size: 0.68rem; font-weight: 800; }
 
     .inline-edit {
       width: 72px;
@@ -313,7 +317,7 @@
       border-radius: 6px;
       padding: 6px;
       font-size: 0.7rem;
-      max-height: 160px;
+      max-height: 180px;
       overflow-y: auto;
       border: 1px solid #e5e7eb;
     }
@@ -373,6 +377,20 @@
       margin-right: 4px;
     }
 
+    .wallet-banner {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      font-size: 0.71rem;
+      padding: 6px 8px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+    }
+
     /* ================= أنماط صفحة تحليل الطلاب + الفهرس الجانبي ================= */
     .students-summary-banner {
       background: #fff;
@@ -389,7 +407,7 @@
     }
     .global-overview-strip {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
       gap: 8px;
       margin-bottom: 14px;
     }
@@ -406,10 +424,9 @@
     .gov-lbl { font-size: 0.68rem; color: var(--muted); font-weight: 700; }
     .gov-val { font-size: 0.95rem; font-weight: 800; color: var(--primary); }
 
-    /* تخطيط الفهرس الجانبي + منطقة العرض الرئيسية */
     .students-layout {
       display: grid;
-      grid-template-columns: 270px 1fr;
+      grid-template-columns: 275px 1fr;
       gap: 14px;
       align-items: start;
     }
@@ -533,8 +550,8 @@
     .dot-red { background: #dc2626; }
     .dot-green { background: #16a34a; }
     .dot-blue { background: #2563eb; }
+    .dot-purple { background: #9333ea; }
 
-    /* بطاقة الملخص التنفيذي السريع للطالب */
     .student-profile-card {
       background: #fff;
       border-radius: 12px;
@@ -576,7 +593,7 @@
 
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
       gap: 8px;
       margin-bottom: 14px;
     }
@@ -653,6 +670,92 @@
       padding: 6px;
       border-bottom: 1px solid #f1f5f9;
     }
+
+    /* جدول سجل الحصص التفصيلي للطالب */
+    .session-ledger-section {
+      margin-top: 14px;
+      border-top: 1.5px solid #e5e7eb;
+      padding-top: 12px;
+    }
+    .session-ledger-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .session-ledger-title {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .ledger-filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .sp-sessions-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.71rem;
+    }
+    .sp-sessions-table th {
+      background: #1b5e20;
+      color: #fff;
+      padding: 6px 5px;
+      text-align: right;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .sp-sessions-table td {
+      padding: 6px 5px;
+      border-bottom: 1px solid #e5e7eb;
+      vertical-align: middle;
+    }
+    .sp-sessions-table tr:nth-child(even) {
+      background: #f8fafc;
+    }
+    .ledger-badge-plus {
+      background: #dcfce7;
+      color: #166534;
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-weight: 800;
+      font-size: 0.67rem;
+      display: inline-block;
+    }
+    .ledger-badge-minus {
+      background: #fee2e2;
+      color: #991b1b;
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-weight: 800;
+      font-size: 0.67rem;
+      display: inline-block;
+    }
+    .ledger-badge-neutral {
+      background: #f1f5f9;
+      color: #475569;
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 0.67rem;
+      display: inline-block;
+    }
+    .wallet-adjust-box {
+      background: #fdf8e8;
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+    }
   </style>
 </head>
 <body>
@@ -676,7 +779,7 @@
       <label class="upload-box">
         <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" />
         <div class="upload-title">📂 اضغط هنا لرفع ملف الإكسل (Export)</div>
-        <div class="upload-sub">فحص الحضور، الإلغاءات المدفوعة، نسب مدد Make-up و MISSED وتحديث سجل الطلاب</div>
+        <div class="upload-sub">فحص الحضور، الإلغاءات المدفوعة، الخصومات 100%، وترحيل المحفظة المالية تلقائياً</div>
       </label>
 
       <label class="option-toggle-row" title="عند التفعيل يتم حساب مدد الحصص من ملف الـ Export المرفوع حالياً فقط دون الاعتماد على المدة المخزنة في قاعدة البيانات">
@@ -686,7 +789,7 @@
     </div>
 
     <div class="filter-bar" id="filterBar" style="display:none;">
-      <input type="text" id="searchInput" placeholder="🔍 بحث باسم الطالب أو الكورس..." oninput="renderInvoices()" />
+      <input type="text" id="searchInput" placeholder="🔍 بحث باسم الطالب أو الكورس (عربي أو إنجليزي)..." oninput="renderInvoices()" />
     </div>
 
     <div id="invoicesContainer">
@@ -716,12 +819,13 @@
           <button class="qf-pill" id="btnShowAllStudents" onclick="selectStudentFromIndex('ALL')" title="عرض جميع الطلاب معاً">عرض الكل</button>
         </div>
 
-        <input type="text" class="sidebar-search" id="studentSearchInput" placeholder="🔍 ابحث بالاسم أو الكورس..." oninput="renderStudentsAnalytics()" />
+        <input type="text" class="sidebar-search" id="studentSearchInput" placeholder="🔍 ابحث بالاسم (مثل: دانه / دانة) أو الكورس..." oninput="renderStudentsAnalytics()" />
 
         <div class="quick-filter-pills">
           <button class="qf-pill active" data-filter="all" onclick="setStudentQuickFilter('all', this)">الكل</button>
           <button class="qf-pill" data-filter="due" onclick="setStudentQuickFilter('due', this)">🔴 عليه مستحقات</button>
           <button class="qf-pill" data-filter="credit" onclick="setStudentQuickFilter('credit', this)">🟢 لديه رصيد</button>
+          <button class="qf-pill" data-filter="discount100" onclick="setStudentQuickFilter('discount100', this)">🎁 منحة 100%</button>
           <button class="qf-pill" data-filter="low_att" onclick="setStudentQuickFilter('low_att', this)">⚠️ غياب/التزام</button>
         </div>
 
@@ -747,28 +851,29 @@
         • <b>تصنيف الحالات (<span class="code-tag">status</span>) وأنواع الحصص (<span class="code-tag">session_type</span>):</b><br>
         &nbsp;&nbsp;- الأنواع: <span class="code-tag">1=TRIAL</span>، <span class="code-tag">2=FREE</span>، <span class="code-tag">3=PAYABLE</span>، <span class="code-tag">4=RESCHEDULED</span>، <span class="code-tag">5=INTERVIEW</span>، <span class="code-tag">6=MAKE-UP</span>.<br>
         &nbsp;&nbsp;- الحالات: <span class="code-tag">1=PENDING</span>، <span class="code-tag">2=CONFIRMED</span>، <span class="code-tag">4=REJECTED</span>، <span class="code-tag">5=STUD.CANCEL</span>، <span class="code-tag">8=TEACH.CANCEL</span>، <span class="code-tag">11=APPROVED</span>، <span class="code-tag">13=NO SHOW</span>، إضافة إلى <span class="code-tag">MISSED</span> و <span class="code-tag">TEACH.ABSENT</span>.<br>
-        • <b>استبعاد الكورسات المجانية والتجريبية:</b> أي كورس يحتوي على <span class="code-tag">Free Classes</span> أو حصة تجريبية (<span class="code-tag">is_trial=1</span> أو <span class="code-tag">TRIAL / FREE / INTERVIEW</span>) لا يدخل في المطالبات المالية.<br>
+        • <b>قاعدة الخصم 100% والمنح المجانية (<span class="code-tag">discount_value = 100</span> أو <span class="code-tag">selling_price = 0</span>):</b><br>
+        &nbsp;&nbsp;- أي حصة خصمها 100% أو سعر بيعها الفعلي <span class="code-tag">0 ج.م</span> تُعامل مالياً بقيمة <b>صفر</b>: لا تدخل في إجمالي مدفوعات الطالب السنوية، ولا تُولّد فواتير مطالبة، ولا تُحتسب كإيراد للمعهد، وتظهر بوضوح كـ <b>منحة / خصم 100%</b> في سجل الحصص.<br>
+        • <b>محفظة الطالب التراكمية (<span class="code-tag">walletCredit</span>):</b><br>
+        &nbsp;&nbsp;- عند الضغط على <b>إصدار الفاتورة (تحميل كصورة أو واتساب)</b>، يتم حفظ صافي الرصيد المتبقي (بعد خصم الحصص الجديدة) في قاعدة البيانات تلقائياً ليظهر ويُخصم في أي حجز قادم.<br>
         • <b>قواعد الحضور والغياب (<span class="code-tag">teacher_attended</span> & <span class="code-tag">student_attended</span>):</b><br>
-        &nbsp;&nbsp;- <b>حضر المعلم وغاب الطالب (<span class="code-tag">teacher=1, student=0</span> أو <span class="code-tag">NO SHOW / status=13</span>):</b> تُحتسب الحصة على الطالب بالكامل ولا يُمنح أي رصيد تعويضي أو فرق وقت.<br>
-        &nbsp;&nbsp;- <b>حضر الطالب وغاب المعلم (<span class="code-tag">teacher=0, student=1</span> أو <span class="code-tag">TEACH.ABSENT</span>):</b> إذا كانت مدفوعة (<span class="code-tag">paid=1</span>) يُرد كامل سعرها لرصيد الطالب، وإذا كانت غير مدفوعة تُستبعد من الفاتورة.<br>
-        &nbsp;&nbsp;- <b>حضر الطرفان (<span class="code-tag">teacher=1, student=1</span>) مع <span class="code-tag">MISSED</span> أو تقليص المدة:</b> تُقارن المدة الفعلية بالمدة الأصلية القياسية (من قاعدة البيانات أو من الـ Export حسب الخيار المحدد) ويُضاف <b>باقي المدة فقط</b> لرصيد الطالب بنسبة: <span class="code-tag">(باقي الدقائق ÷ المدة الأصلية) × سعر الحصة</span>.<br>
+        &nbsp;&nbsp;- <b>حضر المعلم وغاب الطالب (<span class="code-tag">teacher=1, student=0</span> أو <span class="code-tag">NO SHOW / status=13</span>):</b> تُحتسب الحصة على الطالب بالكامل ولا يُمنح أي رصيد تعويضي.<br>
+        &nbsp;&nbsp;- <b>حضر الطالب وغاب المعلم (<span class="code-tag">teacher=0, student=1</span> أو <span class="code-tag">TEACH.ABSENT</span>):</b> إذا كانت مدفوعة (<span class="code-tag">paid=1</span>) يُرد سعر البيع الفعلي (<span class="code-tag">selling_price</span>) لرصيد الطالب.<br>
+        &nbsp;&nbsp;- <b>حضر الطرفان (<span class="code-tag">teacher=1, student=1</span>) مع <span class="code-tag">MISSED</span> أو تقليص المدة:</b> يُضاف <b>باقي المدة فقط</b> بنسبة: <span class="code-tag">(باقي الدقائق ÷ المدة الأصلية) × selling_price</span>.<br>
         • <b>قواعد الإلغاء والتعويض (<span class="code-tag">Make-up</span> & <span class="code-tag">RESCHEDULED</span>):</b><br>
-        &nbsp;&nbsp;- <b>الإلغاءات المدفوعة (<span class="code-tag">paid=1</span>):</b> يُضاف كامل سعر الحصة الملغية (<span class="code-tag">STUD.CANCEL / TEACH.CANCEL</span>) لرصيد الطالب.<br>
-        &nbsp;&nbsp;- <b>حصة التعويض (<span class="code-tag">Make-up</span>):</b> تُخصم من رصيد تعويضات الطالب بنسبة مدتها الفعلية <span class="code-tag">(مدة Make-up ÷ المدة الأصلية) × سعر الحصة</span>، أما إذا أصبحت <span class="code-tag">MISSED</span> أو أُلغيت بسبب المعهد فتبقى لصالح الطالب ولا تُخصم.<br>
-        &nbsp;&nbsp;- <b>إعادة الجدولة (<span class="code-tag">RESCHEDULED</span>):</b> تعديل لموعد نفس الحصة المدفوعة مسبقاً ولا تُخصم من رصيد التعويضات.
+        &nbsp;&nbsp;- <b>الإلغاءات المدفوعة (<span class="code-tag">paid=1</span>):</b> يُضاف <span class="code-tag">selling_price</span> للحصة الملغية (<span class="code-tag">STUD.CANCEL / TEACH.CANCEL</span>) لرصيد الطالب.<br>
+        &nbsp;&nbsp;- <b>حصة التعويض (<span class="code-tag">Make-up</span>):</b> تُخصم من رصيد تعويضات الطالب بنسبة مدتها الفعلية <span class="code-tag">(مدة Make-up ÷ المدة الأصلية) × selling_price</span>.
       </div>
     </div>
 
     <div class="formula-card">
       <h3>2️⃣ معادلات وقواعد استخراج الفاتورة النهائية</h3>
       <div class="formula-box">
-        • <b>شروط إدراج الحصة في الفاتورة:</b> أن تكون غير مدفوعة (<span class="code-tag">paid = 0</span>)، ونوعها <span class="code-tag">PAYABLE</span> أو <span class="code-tag">RESCHEDULED</span>، وغير ملغاة أو مرفوضة أو منتهية أو <span class="code-tag">MISSED</span>.<br>
-        • <b>التجميع والترقيم السحابي:</b> تُجمع حصص كل طالب/ولي أمر حسب الكورس والمدة والسعر في فاتورة واحدة برقم تسلسلي محفوظ في Firebase (<span class="code-tag">INV-2026-KN-CODE-XXXX-01</span>) ويزداد تلقائياً عند التصدير أو الإرسال.<br>
+        • <b>شروط إدراج الحصة في الفاتورة:</b> أن تكون غير مدفوعة (<span class="code-tag">paid = 0</span>)، وسعرها الفعلي أكبر من صفر (<span class="code-tag">selling_price > 0</span> وخصم أقل من 100%)، ونوعها <span class="code-tag">PAYABLE</span> أو <span class="code-tag">RESCHEDULED</span>، وغير ملغاة أو مرفوضة أو منتهية أو <span class="code-tag">MISSED</span>.<br>
         • <b>معادلة حساب إجمالي الفاتورة والرصيد:</b><br>
         &nbsp;&nbsp;- <span class="code-tag">إجمالي الحصص غير المدفوعة = سعر الحصة بعد الخصم × عدد الحصص</span><br>
-        &nbsp;&nbsp;- <span class="code-tag">إجمالي المدفوعات المتاحة = رصيد الإلغاءات وفروق المدد + المبلغ المدفوع الآن</span><br>
+        &nbsp;&nbsp;- <span class="code-tag">إجمالي المدفوعات المتاحة = (الرصيد المرحل من الداتابيز + رصيد إلغاءات/فروق الملف) + المبلغ المدفوع الآن</span><br>
         &nbsp;&nbsp;- <span class="code-tag">إجمالي المستحق = max(0 , إجمالي الحصص − إجمالي المدفوعات المتاحة)</span><br>
-        &nbsp;&nbsp;- <span class="code-tag">الرصيد الحالي = إجمالي المدفوعات المتاحة − إجمالي الحصص</span> (الموجب رصيد متبقٍ للطالب، والسالب مديونية مستحقة).
+        &nbsp;&nbsp;- <span class="code-tag">الرصيد الحالي (المرحل الجديد) = إجمالي المدفوعات المتاحة − إجمالي الحصص</span> (الموجب رصيد متبقٍ للطالب يُحفظ بالداتابيز عند الإصدار).
       </div>
     </div>
 
@@ -857,10 +962,43 @@
     let cloudStudentProfiles = [];
     let activeCharts = [];
     let useExportDurationOnly = false;
-    let selectedStudentKey = null; // null = تلقائياً أول طالب عند الفتح، 'ALL' = عرض الكل، أو اسم الطالب
+    let selectedStudentKey = null;
     let studentQuickFilter = 'all';
+    let sessionLedgerFilter = 'all';
     window.cachedLogo = localStorage.getItem('kn_cached_logo') || "";
     window.cloudNextInvoiceNum = parseInt(localStorage.getItem('kn_next_inv_num') || '652');
+
+    // تطبيع النصوص العربية لحل مشاكل البحث والتطابق بين (ه / ة) و (أ إ آ / ا) و (ى / ي) و التشكيل والمسافات
+    function normalizeArabicText(str) {
+      return String(str || '')
+        .trim()
+        .toLowerCase()
+        .replace(/[ً-ٰٟ]/g, '') // إزالة التشكيل
+        .replace(/[أإآٱ]/g, 'ا')                 // توحيد الألف
+        .replace(/ة/g, 'ه')                      // توحيد التاء المربوطة والهاء (دانه = دانة)
+        .replace(/ى/g, 'ي')                      // توحيد الألف المقصورة والياء
+        .replace(/ؤ/g, 'ء')
+        .replace(/ئ/g, 'ء')
+        .replace(/[_-]+/g, ' ')                  // استبدال الشرطات السفلية بمسافة للبحث المرن
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    // توليد مفتاح آمن وفريد للمستند في Firebase يدعم الأسماء العربية بدون تصادم أو أخطاء
+    function makeSafeDocId(key) {
+      const clean = String(key || '').trim();
+      let hash = 0;
+      for (let i = 0; i < clean.length; i++) {
+        hash = ((hash << 5) - hash) + clean.charCodeAt(i);
+        hash |= 0;
+      }
+      const hexHash = Math.abs(hash).toString(16);
+      const readablePart = clean
+        .replace(/[/\#?\[\]*]/g, '_')
+        .replace(/\s+/g, '_')
+        .substring(0, 60);
+      return `${readablePart}_${hexHash}`;
+    }
 
     try {
       const savedProfiles = localStorage.getItem('kn_student_profiles_cache');
@@ -896,8 +1034,93 @@
       }
     }
 
+    // قراءة وإدارة محفظة الطالب المحفوظة محلياً وسحابياً
+    function getLocalWallets() {
+      try {
+        return JSON.parse(localStorage.getItem('kn_student_wallets') || '{}');
+      } catch(e) { return {}; }
+    }
+
+    function setLocalWallet(normKey, walletData) {
+      try {
+        const all = getLocalWallets();
+        all[normKey] = walletData;
+        localStorage.setItem('kn_student_wallets', JSON.stringify(all));
+      } catch(e) {}
+    }
+
+    async function fetchAllWalletsMap() {
+      const walletsMap = getLocalWallets();
+      try {
+        if (window.db && window.getDocsFunc && window.collectionFunc) {
+          const snap = await window.getDocsFunc(window.collectionFunc(window.db, "student_wallets"));
+          snap.forEach((docSnap) => {
+            const d = docSnap.data();
+            if (d && d.normKey) {
+              walletsMap[d.normKey] = d;
+              setLocalWallet(d.normKey, d);
+            }
+          });
+        }
+      } catch(e) {}
+      return walletsMap;
+    }
+
+    async function persistStudentWalletBalance(displayName, course, newBalance, invoiceNumber, noteText) {
+      const normKey = normalizeArabicText(`${displayName}|||${course}`);
+      const studentNormKey = normalizeArabicText(displayName);
+      const safeId = makeSafeDocId(`wallet_${displayName}_${course}`);
+      const payload = {
+        normKey,
+        studentNormKey,
+        displayName,
+        course,
+        savedCredit: Math.max(0, Number(newBalance) || 0),
+        lastInvoiceNumber: invoiceNumber || '',
+        lastNote: noteText || '',
+        updatedAt: new Date().toISOString()
+      };
+
+      setLocalWallet(normKey, payload);
+
+      try {
+        if (window.db && window.setDocFunc && window.docRef) {
+          await window.setDocFunc(window.docRef(window.db, "student_wallets", safeId), payload, { merge: true });
+        }
+      } catch(e) {}
+
+      // تحديث البروفايل المعروض في صفحة الطلاب فوراً
+      const updateProf = (arr) => {
+        arr.forEach(p => {
+          if (normalizeArabicText(p.displayName) === studentNormKey) {
+            p.savedWalletCredit = payload.savedCredit;
+            p.availableCredit = (p.fileAutoCredit || 0) + payload.savedCredit;
+            p.netBalance = p.availableCredit - (p.totalUnpaidDueAmount || 0);
+          }
+        });
+      };
+      updateProf(excelStudentProfiles);
+      updateProf(cloudStudentProfiles);
+      try {
+        localStorage.setItem('kn_student_profiles_cache', JSON.stringify(getMergedStudentProfiles()));
+      } catch(e) {}
+    }
+
+    window.manualUpdateWallet = async function(displayName) {
+      const inputEl = document.getElementById('manualWalletInput');
+      if (!inputEl) return;
+      const val = Math.max(0, parseFloat(inputEl.value) || 0);
+      const all = getMergedStudentProfiles();
+      const prof = all.find(p => p.displayName === displayName);
+      const firstCourse = prof && prof.courses && Object.keys(prof.courses).length ? Object.keys(prof.courses)[0] : 'عام';
+      await persistStudentWalletBalance(displayName, firstCourse, val, 'تعديل يدوي', 'تعديل يدوي لرصيد المحفظة من ملف الطالب');
+      renderStudentsAnalytics();
+      alert(`✅ تم حفظ رصيد المحفظة (${val.toFixed(2)} ج.م) للطالب ${displayName} في قاعدة البيانات.`);
+    };
+
     window.refreshCloudStudents = async function(forceRender = true) {
-      const groupedByStudent = {};
+      const groupedByNormName = {};
+      const walletsMap = await fetchAllWalletsMap();
 
       try {
         if (window.db && window.getDocsFunc && window.collectionFunc) {
@@ -905,12 +1128,14 @@
           snap.forEach((docSnap) => {
             const d = docSnap.data();
             const rawName = String(d.studentName || docSnap.id.split('_')[0] || '').trim();
-            const courseName = String(d.courseName || docSnap.id.split('_').slice(1).join(' ') || 'كورس مسجل').trim();
+            const courseName = String(d.courseName || 'كورس مسجل').trim();
             if (!rawName) return;
+            const normName = normalizeArabicText(rawName);
 
-            if (!groupedByStudent[rawName]) {
-              groupedByStudent[rawName] = {
+            if (!groupedByNormName[normName]) {
+              groupedByNormName[normName] = {
                 displayName: rawName,
+                normName: normName,
                 studentNamesList: rawName,
                 email: d.email || '-',
                 nationality: d.nationality || '-',
@@ -920,18 +1145,22 @@
                 paidSessionsCount: d.paidSessionsCount || 0,
                 unpaidDueSessionsCount: d.unpaidDueSessionsCount || 0,
                 freeSessionsCount: d.freeSessionsCount || 0,
+                discount100Count: d.discount100Count || 0,
                 canceledSessionsCount: d.canceledSessionsCount || 0,
                 missedOrNoShowCount: d.missedOrNoShowCount || 0,
                 totalPaidAmount: d.totalPaidAmount || 0,
                 totalUnpaidDueAmount: d.totalUnpaidDueAmount || 0,
+                fileAutoCredit: 0,
+                savedWalletCredit: 0,
                 availableCredit: d.availableCredit || 0,
                 netBalance: d.netBalance || 0,
                 totalMinutes: d.totalMinutes || 0,
                 isFromCloudOnly: true,
-                courses: {}
+                courses: {},
+                sessionHistory: []
               };
             }
-            const p = groupedByStudent[rawName];
+            const p = groupedByNormName[normName];
             if (!p.courses[courseName]) {
               p.courses[courseName] = {
                 courseName: courseName,
@@ -939,6 +1168,7 @@
                 total: d.courseTotalSessions || 0,
                 paidCount: d.coursePaidCount || 0,
                 unpaidCount: d.courseUnpaidCount || 0,
+                freeOrDisc100Count: 0,
                 canceledCount: d.courseCanceledCount || 0,
                 paidAmount: d.coursePaidAmount || 0,
                 unpaidAmount: d.courseUnpaidAmount || 0
@@ -950,17 +1180,33 @@
           profilesSnap.forEach((docSnap) => {
             const prof = docSnap.data();
             if (!prof || !prof.displayName) return;
-            const existingCourses = groupedByStudent[prof.displayName] ? groupedByStudent[prof.displayName].courses : {};
-            groupedByStudent[prof.displayName] = {
+            const normName = normalizeArabicText(prof.displayName);
+            const existingCourses = groupedByNormName[normName] ? groupedByNormName[normName].courses : {};
+            groupedByNormName[normName] = {
               ...prof,
+              normName,
               courses: { ...existingCourses, ...(prof.courses || {}) },
+              sessionHistory: prof.sessionHistory || [],
               isFromCloudOnly: true
             };
           });
         }
       } catch (e) {}
 
-      const fetchedList = Object.values(groupedByStudent);
+      // دمج أرصدة المحفظة المخزنة لكل طالب
+      Object.values(groupedByNormName).forEach(p => {
+        let walletSum = 0;
+        Object.values(walletsMap).forEach(w => {
+          if (w.studentNormKey === p.normName) {
+            walletSum += Number(w.savedCredit || 0);
+          }
+        });
+        p.savedWalletCredit = walletSum;
+        p.availableCredit = (p.fileAutoCredit || 0) + walletSum;
+        p.netBalance = p.availableCredit - (p.totalUnpaidDueAmount || 0);
+      });
+
+      const fetchedList = Object.values(groupedByNormName);
       if (fetchedList.length > 0) {
         cloudStudentProfiles = fetchedList;
         try {
@@ -976,10 +1222,12 @@
     function getMergedStudentProfiles() {
       const map = {};
       cloudStudentProfiles.forEach(p => {
-        map[p.displayName] = { ...p };
+        const k = normalizeArabicText(p.displayName);
+        map[k] = { ...p, normName: k };
       });
       excelStudentProfiles.forEach(p => {
-        map[p.displayName] = { ...p, isFromCloudOnly: false };
+        const k = normalizeArabicText(p.displayName);
+        map[k] = { ...p, normName: k, isFromCloudOnly: false };
       });
       return Object.values(map).sort((a, b) => (a.displayName || '').localeCompare(b.displayName || '', 'ar'));
     }
@@ -1002,8 +1250,14 @@
       renderStudentsAnalytics();
     }
 
-    function selectStudentFromIndex(studentName) {
-      selectedStudentKey = studentName;
+    function setSessionLedgerFilter(filterKey) {
+      sessionLedgerFilter = filterKey;
+      renderStudentsAnalytics();
+    }
+
+    function selectStudentFromIndex(studentNormName) {
+      selectedStudentKey = studentNormName;
+      sessionLedgerFilter = 'all';
       renderStudentsAnalytics();
     }
 
@@ -1016,12 +1270,14 @@
       }
       card.style.display = 'block';
       const unpaidCount = generatedInvoices.reduce((acc, inv) => acc + inv.sessions.length, 0);
+      const disc100Rows = rawRows.filter(r => parseFloat(r['discount_value'] || 0) >= 100 || parseFloat(r['selling_price'] || 0) === 0).length;
       const modeText = useExportDurationOnly ? 'مدد ملف الـ Export فقط (تجاهل المدة المخزنة)' : 'المدة المخزنة في Firebase (الوضع الافتراضي)';
       content.innerHTML = `
         • إجمالي الصفوف في ملف الإكسل: <b>${rawRows.length}</b> صف<br>
+        • عدد الحصص المجانية أو ذات خصم 100% (دخل 0 ج.م): <b>${disc100Rows}</b> حصة (تم تحييدها مالياً بالكامل)<br>
         • عدد الطلاب / أولياء الأمور في الملف: <b>${excelStudentProfiles.length}</b> طالب<br>
         • إجمالي الطلاب المسجلين في الداتابيز: <b>${getMergedStudentProfiles().length}</b> طالب<br>
-        • عدد الفواتير المستخرجة (غير المدفوعة): <b>${generatedInvoices.length}</b> فاتورة (بإجمالي <b>${unpaidCount}</b> حصة)<br>
+        • عدد الفواتير المستخرجة (غير المدفوعة بمبلغ > 0): <b>${generatedInvoices.length}</b> فاتورة (بإجمالي <b>${unpaidCount}</b> حصة)<br>
         • وضع احتساب المدد الحالي: <b>${modeText}</b><br>
         • رقم الفاتورة التالي في السحابة: <b>${window.cloudNextInvoiceNum}</b>
       `;
@@ -1087,10 +1343,6 @@
       return words.slice(0, 3).map(w => w[0].toUpperCase()).join('');
     }
 
-    function makeSafeDocId(key) {
-      return key.replace(/[/\#?|\s]/g, "_");
-    }
-
     function parseStatus(row) {
       const rawStatus = String(row['status'] || row['Status'] || row['STATUS'] || '').trim().toUpperCase();
       const statusNum = Number(row['status'] || row['Status'] || row['STATUS']);
@@ -1144,6 +1396,9 @@
         } catch(e) {}
       }
 
+      // جلب المحافظ المالية المحفوظة مسبقاً للطلاب من الداتابيز/الذاكرة المحلية
+      const walletsMap = await fetchAllWalletsMap();
+
       const fileOriginalMinsMap = {};
       const recordMetaMap = {};
       rawRows.forEach((row) => {
@@ -1171,7 +1426,7 @@
       if (!useExportDurationOnly) {
         for (const [safeRecordId, mins] of Object.entries(fileOriginalMinsMap)) {
           if (!cloudStudentsData[safeRecordId]) {
-            const meta = recordMetaMap[safeRecordId] || { displayName: safeRecordId.split('_')[0], course: safeRecordId.split('_')[1] };
+            const meta = recordMetaMap[safeRecordId] || { displayName: 'طالب', course: 'كورس' };
             saveOriginalDurationToCloud(safeRecordId, meta.displayName, meta.course, mins);
             cloudStudentsData[safeRecordId] = { originalDurationMins: mins };
           }
@@ -1190,7 +1445,11 @@
         if (!displayName) return;
 
         const paid = Number(row['paid']);
-        const sellingPrice = parseFloat(row['selling_price'] || 0);
+        const discountVal = parseFloat(row['discount_value'] || 0);
+        const rawSelling = parseFloat(row['selling_price'] || 0);
+        // أي حصة خصمها 100% قيمتها المالية الفعلية صفر تماماً
+        const sellingPrice = discountVal >= 100 ? 0 : rawSelling;
+
         const sType = parseSessionType(row);
         const sStatus = parseStatus(row);
         const cancelTime = String(row['cancel_time'] || '').trim();
@@ -1198,9 +1457,9 @@
         const teacherAttended = Number(row['teacher_attended'] || 0);
         const studentAttended = Number(row['student_attended'] || 0);
 
-        const ledgerKey = `${displayName}|||${course}`;
-        if (!studentCreditLedger[ledgerKey]) {
-          studentCreditLedger[ledgerKey] = {
+        const normLedgerKey = normalizeArabicText(`${displayName}|||${course}`);
+        if (!studentCreditLedger[normLedgerKey]) {
+          studentCreditLedger[normLedgerKey] = {
             canceledCredit: 0,
             makeupUsed: 0,
             durationDiffCredit: 0,
@@ -1208,7 +1467,10 @@
           };
         }
 
-        const ledger = studentCreditLedger[ledgerKey];
+        // إذا كانت الحصة مجانية أو خصم 100% فلا تُولد أو تستهلك أي رصيد مالي
+        if (sellingPrice <= 0 || discountVal >= 100) return;
+
+        const ledger = studentCreditLedger[normLedgerKey];
         const safeRecordId = makeSafeDocId(`${displayName}_${course}`);
         const currentDurationMins = formatDurationToMinutes(row['duration']);
         const originalMins = getOriginalMins(safeRecordId, cloudStudentsData, fileOriginalMinsMap, currentDurationMins);
@@ -1270,7 +1532,6 @@
       });
 
       const ledgerSnapshot = JSON.parse(JSON.stringify(studentCreditLedger));
-
       const groups = {};
 
       rawRows.forEach((row) => {
@@ -1280,6 +1541,12 @@
         const paid = Number(row['paid']);
         if (paid !== 0) return;
 
+        const discountVal = parseFloat(row['discount_value'] || 0);
+        const rawSelling = parseFloat(row['selling_price'] || 0);
+        // استبعاد الحصص ذات خصم 100% أو السعر 0 من إصدار فواتير مطالبة مالية
+        if (discountVal >= 100 || rawSelling <= 0) return;
+
+        const sellingPrice = rawSelling;
         const sType = parseSessionType(row);
         const sStatus = parseStatus(row);
         const isTrial = Number(row['is_trial'] || 0);
@@ -1302,23 +1569,43 @@
         const displayName = parentName !== '' ? parentName : studentName;
         if (!displayName) return;
 
-        const sellingPrice = parseFloat(row['selling_price'] || 0);
-        const discountVal = parseFloat(row['discount_value'] || 0);
         const durationStr = formatDuration(row['duration']);
-        const priceBeforeDiscount = discountVal >= 100 ? 0 : (sellingPrice / (1 - (discountVal / 100)));
+        const basePriceCol = parseFloat(row['Price'] || 0);
+        const computedBeforeDisc = (discountVal > 0 && discountVal < 100)
+          ? (sellingPrice / (1 - (discountVal / 100)))
+          : (basePriceCol > sellingPrice ? basePriceCol : sellingPrice);
 
-        const groupKey = `${displayName}|||${course}|||${durationStr}|||${sellingPrice}`;
-        const ledgerKey = `${displayName}|||${course}`;
+        const normDisplay = normalizeArabicText(displayName);
+        const groupKey = `${normDisplay}|||${course}|||${durationStr}|||${sellingPrice}`;
+        const normLedgerKey = normalizeArabicText(`${displayName}|||${course}`);
 
         if (!groups[groupKey]) {
-          const ledger = studentCreditLedger[ledgerKey] || { canceledCredit: 0, makeupUsed: 0, durationDiffCredit: 0, notes: [] };
+          const ledger = studentCreditLedger[normLedgerKey] || { canceledCredit: 0, makeupUsed: 0, durationDiffCredit: 0, notes: [] };
           const netCancelCredit = Math.max(0, ledger.canceledCredit - ledger.makeupUsed);
-          const totalAutoCredit = netCancelCredit + ledger.durationDiffCredit;
+          const fileAutoCredit = netCancelCredit + ledger.durationDiffCredit;
 
-          if (studentCreditLedger[ledgerKey]) {
-            studentCreditLedger[ledgerKey].canceledCredit = 0;
-            studentCreditLedger[ledgerKey].makeupUsed = 0;
-            studentCreditLedger[ledgerKey].durationDiffCredit = 0;
+          // قراءة الرصيد المحفوظ مسبقاً في المحفظة لهذا الطالب/الكورس (أو على مستوى الطالب)
+          let savedWalletCredit = 0;
+          const notesList = [...ledger.notes];
+          if (walletsMap[normLedgerKey] && Number(walletsMap[normLedgerKey].savedCredit) > 0) {
+            savedWalletCredit = Number(walletsMap[normLedgerKey].savedCredit);
+            notesList.unshift(`🏦 + ${savedWalletCredit.toFixed(2)} ج.م (رصيد مرحّل محفوظ في قاعدة البيانات من فاتورة سابقة)`);
+            // استهلاك رصيد المحفظة مرة واحدة في هذه الفاتورة حتى لا يتكرر إذا تعددت الفئات
+            walletsMap[normLedgerKey] = { ...walletsMap[normLedgerKey], savedCredit: 0 };
+          } else {
+            // البحث عن أي رصيد محفوظ للطالب في كورسات أخرى إن وجد
+            const otherWalletKey = Object.keys(walletsMap).find(wk => walletsMap[wk].studentNormKey === normDisplay && Number(walletsMap[wk].savedCredit) > 0);
+            if (otherWalletKey) {
+              savedWalletCredit = Number(walletsMap[otherWalletKey].savedCredit);
+              notesList.unshift(`🏦 + ${savedWalletCredit.toFixed(2)} ج.م (رصيد محفظة الطالب المرحّل من قاعدة البيانات)`);
+              walletsMap[otherWalletKey] = { ...walletsMap[otherWalletKey], savedCredit: 0 };
+            }
+          }
+
+          if (studentCreditLedger[normLedgerKey]) {
+            studentCreditLedger[normLedgerKey].canceledCredit = 0;
+            studentCreditLedger[normLedgerKey].makeupUsed = 0;
+            studentCreditLedger[normLedgerKey].durationDiffCredit = 0;
           }
 
           groups[groupKey] = {
@@ -1329,12 +1616,14 @@
             courseCode: getCourseCode(course),
             duration: durationStr,
             sessions: [],
-            priceBeforeDiscount: isNaN(priceBeforeDiscount) ? sellingPrice : priceBeforeDiscount,
+            priceBeforeDiscount: isNaN(computedBeforeDisc) ? sellingPrice : computedBeforeDisc,
             discountPercent: discountVal,
             priceAfterDiscount: sellingPrice,
             earliestDueDate: row['date_updated'] || row['Date created'] || row['date_reserved'],
-            creditBalance: totalAutoCredit,
-            creditNotes: ledger.notes,
+            savedWalletCredit: savedWalletCredit,
+            fileAutoCredit: fileAutoCredit,
+            creditBalance: savedWalletCredit + fileAutoCredit,
+            creditNotes: notesList,
             manualPaid: 0,
             isIssued: false
           };
@@ -1350,15 +1639,16 @@
       });
 
       generatedInvoices = Object.values(groups);
-      await buildAndPersistStudentProfiles(ledgerSnapshot);
+      await buildAndPersistStudentProfiles(ledgerSnapshot, fileOriginalMinsMap, cloudStudentsData);
       await assignCloudInvoiceNumbers();
       if (document.getElementById('view-students').style.display === 'block') {
         renderStudentsAnalytics();
       }
     }
 
-    async function buildAndPersistStudentProfiles(ledgerSnapshot) {
+    async function buildAndPersistStudentProfiles(ledgerSnapshot, fileOriginalMinsMap, cloudStudentsData) {
       const profilesMap = {};
+      const freshWallets = await fetchAllWalletsMap();
 
       rawRows.forEach((row) => {
         const parentName = String(row['parent name'] || '').trim();
@@ -1366,9 +1656,12 @@
         const displayName = parentName !== '' ? parentName : studentName;
         if (!displayName) return;
 
-        if (!profilesMap[displayName]) {
-          profilesMap[displayName] = {
+        const normName = normalizeArabicText(displayName);
+
+        if (!profilesMap[normName]) {
+          profilesMap[normName] = {
             displayName,
+            normName,
             studentNames: new Set(),
             email: String(row['email'] || '-').trim() || '-',
             nationality: String(row['Nationality'] || '-').trim() || '-',
@@ -1378,6 +1671,7 @@
             paidSessionsCount: 0,
             unpaidDueSessionsCount: 0,
             freeSessionsCount: 0,
+            discount100Count: 0,
             canceledSessionsCount: 0,
             missedOrNoShowCount: 0,
             makeupSessionsCount: 0,
@@ -1385,11 +1679,12 @@
             totalUnpaidDueAmount: 0,
             totalMinutes: 0,
             lastSessionDate: '',
-            courses: {}
+            courses: {},
+            sessionHistory: []
           };
         }
 
-        const p = profilesMap[displayName];
+        const p = profilesMap[normName];
         if (studentName) p.studentNames.add(studentName);
         if (p.email === '-' && row['email']) p.email = String(row['email']).trim();
         if (p.nationality === '-' && row['Nationality']) p.nationality = String(row['Nationality']).trim();
@@ -1404,7 +1699,11 @@
 
         const course = String(row['Course'] || 'غير محدد').trim();
         const paid = Number(row['paid']);
-        const sellingPrice = parseFloat(row['selling_price'] || 0);
+        const discountVal = parseFloat(row['discount_value'] || 0);
+        const rawSelling = parseFloat(row['selling_price'] || 0);
+        // معاملة الخصم 100% كقيمة مالية صفرية دائماً
+        const sellingPrice = discountVal >= 100 ? 0 : rawSelling;
+
         const sType = parseSessionType(row);
         const sStatus = parseStatus(row);
         const isTrial = Number(row['is_trial'] || 0);
@@ -1413,6 +1712,9 @@
         const teacherAttended = Number(row['teacher_attended'] || 0);
         const studentAttended = Number(row['student_attended'] || 0);
         const mins = formatDurationToMinutes(row['duration']);
+
+        const safeRecordId = makeSafeDocId(`${displayName}_${course}`);
+        const originalMins = getOriginalMins(safeRecordId, cloudStudentsData, fileOriginalMinsMap, mins);
 
         p.totalSessions += 1;
         p.totalMinutes += mins;
@@ -1423,65 +1725,162 @@
             total: 0,
             paidCount: 0,
             unpaidCount: 0,
+            freeOrDisc100Count: 0,
             canceledCount: 0,
             paidAmount: 0,
             unpaidAmount: 0,
-            originalDurationMins: mins,
+            originalDurationMins: originalMins,
             isFree: course.toLowerCase().includes('free class')
           };
         }
         const cStat = p.courses[course];
         cStat.total += 1;
-        if (mins > cStat.originalDurationMins) cStat.originalDurationMins = mins;
+        if (originalMins > cStat.originalDurationMins) cStat.originalDurationMins = originalMins;
 
-        const isFreeRow = course.toLowerCase().includes('free class') || isTrial === 1 || sType === 'FREE' || sType === 'TRIAL' || sType === 'INTERVIEW';
-        const isCanceledRow = (sStatus === 'STUD_CANCEL' || sStatus === 'TEACH_CANCEL' || sStatus === 'TEACH_ABSENT' || sStatus === 'REJECTED' || sStatus === 'EXPIRED') ||
-                              (cancelTime !== '' && cancelTime !== '-' && cancelTime.toLowerCase() !== 'null') ||
-                              (canceled !== '' && canceled !== '0' && canceled.toLowerCase() !== 'false');
+        const isDisc100 = discountVal >= 100;
+        const isFreeCourseOrTrial = course.toLowerCase().includes('free class') || isTrial === 1 || sType === 'FREE' || sType === 'TRIAL' || sType === 'INTERVIEW';
+        const isZeroFinancialSession = isFreeCourseOrTrial || isDisc100 || sellingPrice <= 0;
+
+        const isStudentNoShow = (sStatus === 'NO_SHOW') || (teacherAttended === 1 && studentAttended === 0 && sStatus === 'CONFIRMED');
+        const isTeacherAbsent = (sStatus === 'TEACH_ABSENT') || (teacherAttended === 0 && studentAttended === 1 && sStatus === 'CONFIRMED');
+        const isCanceledRow = (sStatus === 'STUD_CANCEL' || sStatus === 'TEACH_CANCEL' || isTeacherAbsent || sStatus === 'REJECTED' || sStatus === 'EXPIRED') ||
+                              ((cancelTime !== '' && cancelTime !== '-' && cancelTime.toLowerCase() !== 'null') && sStatus !== 'MISSED' && !isStudentNoShow) ||
+                              ((canceled !== '' && canceled !== '0' && canceled.toLowerCase() !== 'false') && sStatus !== 'MISSED' && !isStudentNoShow);
 
         if (sType === 'MAKEUP') p.makeupSessionsCount += 1;
-        if (sStatus === 'MISSED' || sStatus === 'NO_SHOW') p.missedOrNoShowCount += 1;
+        if (sStatus === 'MISSED' || isStudentNoShow) p.missedOrNoShowCount += 1;
 
-        if (!isCanceledRow && sStatus !== 'MISSED' && sStatus !== 'NO_SHOW') {
+        if (!isCanceledRow && sStatus !== 'MISSED' && !isStudentNoShow) {
           p.attendedSessionsCount += 1;
         }
 
-        if (isFreeRow) {
+        // تحديد الأثر المالي الدقيق لكل حصة لشرح مصدر كل رقم للطالب
+        let financialCategory = 'free';
+        let financialEffectText = '0.00 ج.م (حصة مجانية / تجريبية)';
+        let financialBadgeType = 'neutral';
+
+        if (isDisc100) {
+          p.discount100Count += 1;
           p.freeSessionsCount += 1;
+          cStat.freeOrDisc100Count += 1;
+          financialCategory = 'discount100';
+          financialEffectText = '0.00 ج.م (خصم 100% - منحة كاملة)';
+          financialBadgeType = 'neutral';
+        } else if (isFreeCourseOrTrial || sellingPrice <= 0) {
+          p.freeSessionsCount += 1;
+          cStat.freeOrDisc100Count += 1;
+          financialCategory = 'free';
+          financialEffectText = `0.00 ج.م (${sType === 'TRIAL' || isTrial === 1 ? 'تجريبية' : 'مجانية'})`;
+          financialBadgeType = 'neutral';
         } else if (paid === 1) {
+          // الحصص المدفوعة فعلياً بمبلغ > 0
           p.paidSessionsCount += 1;
           p.totalPaidAmount += sellingPrice;
           cStat.paidCount += 1;
           cStat.paidAmount += sellingPrice;
-          if (isCanceledRow) {
+
+          if (isCanceledRow && !isStudentNoShow && sStatus !== 'REJECTED') {
             p.canceledSessionsCount += 1;
             cStat.canceledCount += 1;
+            financialCategory = 'credit';
+            financialEffectText = `مدفوعة ${sellingPrice.toFixed(2)} ج.م ← أُعيدت لرصيد الطالب (${isTeacherAbsent ? 'غياب معلم' : sStatus})`;
+            financialBadgeType = 'plus';
+          } else if (sStatus === 'MISSED') {
+            financialCategory = 'credit';
+            if (teacherAttended === 1 && studentAttended === 1 && mins < originalMins && originalMins > 0) {
+              const remCredit = ((originalMins - mins) / originalMins) * sellingPrice;
+              financialEffectText = `مدفوعة ${sellingPrice.toFixed(2)} ج.م ← باقي المدة +${remCredit.toFixed(2)} ج.م رصيد`;
+            } else {
+              financialEffectText = `مدفوعة ${sellingPrice.toFixed(2)} ج.م ← أُعيدت لرصيد الطالب (MISSED)`;
+            }
+            financialBadgeType = 'plus';
+          } else if (mins < originalMins && originalMins > 0 && (sType === 'PAYABLE' || sType === 'RESCHEDULED')) {
+            const diffCredit = ((originalMins - mins) / originalMins) * sellingPrice;
+            financialCategory = 'credit';
+            financialEffectText = `مدفوعة ${sellingPrice.toFixed(2)} ج.م ← فرق مدة +${diffCredit.toFixed(2)} ج.م رصيد`;
+            financialBadgeType = 'plus';
+          } else {
+            financialCategory = 'paid';
+            financialEffectText = `مدفوعة بالكامل: ${sellingPrice.toFixed(2)} ج.م`;
+            financialBadgeType = 'neutral';
           }
         } else if (paid === 0) {
-          if (isCanceledRow || sStatus === 'MISSED' || sType === 'MAKEUP' || (teacherAttended === 0 && studentAttended === 1)) {
+          if (sType === 'MAKEUP' && sStatus !== 'REJECTED') {
+            const ratio = (originalMins > 0 && mins < originalMins) ? (mins / originalMins) : 1;
+            const mkVal = sellingPrice * ratio;
+            if (isCanceledRow || sStatus === 'MISSED') {
+              p.canceledSessionsCount += 1;
+              cStat.canceledCount += 1;
+              financialCategory = 'credit';
+              financialEffectText = `تعويض Make-up لم يتم ← +${mkVal.toFixed(2)} ج.م لصالح الطالب`;
+              financialBadgeType = 'plus';
+            } else {
+              financialCategory = 'credit';
+              financialEffectText = `خصم من رصيد التعويضات: -${mkVal.toFixed(2)} ج.م (${mins}د من ${originalMins}د)`;
+              financialBadgeType = 'minus';
+            }
+          } else if (isCanceledRow || sStatus === 'MISSED' || (teacherAttended === 0 && studentAttended === 1)) {
             p.canceledSessionsCount += 1;
             cStat.canceledCount += 1;
+            financialCategory = 'canceled';
+            financialEffectText = `0.00 ج.م (مستبعدة من الفاتورة - ${sStatus})`;
+            financialBadgeType = 'neutral';
           } else if (sType === 'PAYABLE' || sType === 'RESCHEDULED') {
             p.unpaidDueSessionsCount += 1;
             p.totalUnpaidDueAmount += sellingPrice;
             cStat.unpaidCount += 1;
             cStat.unpaidAmount += sellingPrice;
+            financialCategory = 'unpaid';
+            financialEffectText = `مستحقة بالفاتورة: -${sellingPrice.toFixed(2)} ج.م`;
+            financialBadgeType = 'minus';
           }
         }
+
+        p.sessionHistory.push({
+          date: dateStr,
+          student: studentName || displayName,
+          course: course,
+          teacher: teacher || '-',
+          durationMins: mins,
+          originalMins: originalMins,
+          type: sType,
+          status: sStatus,
+          paid: paid,
+          discount: discountVal,
+          price: sellingPrice,
+          category: financialCategory,
+          effectText: financialEffectText,
+          badgeType: financialBadgeType
+        });
       });
 
       const serializableProfiles = [];
       for (const p of Object.values(profilesMap)) {
-        let totalCredit = 0;
+        let fileAutoCredit = 0;
         Object.keys(p.courses).forEach((cName) => {
-          const ledger = ledgerSnapshot[`${p.displayName}|||${cName}`];
+          const normLedgerKey = normalizeArabicText(`${p.displayName}|||${cName}`);
+          const ledger = ledgerSnapshot[normLedgerKey];
           if (ledger) {
             const netCancel = Math.max(0, ledger.canceledCredit - ledger.makeupUsed);
-            totalCredit += netCancel + ledger.durationDiffCredit;
+            fileAutoCredit += netCancel + ledger.durationDiffCredit;
           }
         });
+
+        let savedWalletCredit = 0;
+        Object.values(freshWallets).forEach(w => {
+          if (w.studentNormKey === p.normName) {
+            savedWalletCredit += Number(w.savedCredit || 0);
+          }
+        });
+
+        const totalCredit = fileAutoCredit + savedWalletCredit;
+
+        // ترتيب سجل الحصص من الأحدث للأقدم
+        p.sessionHistory.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
         const cleanProfile = {
           displayName: p.displayName,
+          normName: p.normName,
           studentNamesList: Array.from(p.studentNames).join(' ، '),
           email: p.email,
           nationality: p.nationality,
@@ -1492,15 +1891,19 @@
           paidSessionsCount: p.paidSessionsCount,
           unpaidDueSessionsCount: p.unpaidDueSessionsCount,
           freeSessionsCount: p.freeSessionsCount,
+          discount100Count: p.discount100Count,
           canceledSessionsCount: p.canceledSessionsCount,
           missedOrNoShowCount: p.missedOrNoShowCount,
           makeupSessionsCount: p.makeupSessionsCount,
           totalPaidAmount: p.totalPaidAmount,
           totalUnpaidDueAmount: p.totalUnpaidDueAmount,
+          fileAutoCredit: fileAutoCredit,
+          savedWalletCredit: savedWalletCredit,
           availableCredit: totalCredit,
           netBalance: totalCredit - p.totalUnpaidDueAmount,
           totalMinutes: p.totalMinutes,
           courses: p.courses,
+          sessionHistory: p.sessionHistory.slice(0, 250), // حفظ أحدث 250 حصة لكل طالب للعرض الفوري
           updatedAt: new Date().toISOString()
         };
         serializableProfiles.push(cleanProfile);
@@ -1551,9 +1954,9 @@
         return;
       }
 
-      // حساب الإجماليات العامة أعلى الصفحة
       if (globalStrip) {
         globalStrip.style.display = 'grid';
+        const totalPaidAll = allStudents.reduce((s, p) => s + (p.totalPaidAmount || 0), 0);
         const totalDueAll = allStudents.reduce((s, p) => s + (p.totalUnpaidDueAmount || 0), 0);
         const totalCreditAll = allStudents.reduce((s, p) => s + (p.availableCredit || 0), 0);
         const studentsWithDue = allStudents.filter(p => (p.totalUnpaidDueAmount || 0) > 0).length;
@@ -1563,27 +1966,34 @@
             <span class="gov-val">${allStudents.length} طالب</span>
           </div>
           <div class="gov-card">
+            <span class="gov-lbl">💵 إجمالي المدفوعات الفعلية</span>
+            <span class="gov-val" style="color:#1b5e20;">${totalPaidAll.toFixed(2)} ج.م</span>
+          </div>
+          <div class="gov-card">
             <span class="gov-lbl">🔴 إجمالي المستحقات غير المدفوعة</span>
             <span class="gov-val" style="color:#dc2626;">${totalDueAll.toFixed(2)} ج.م (${studentsWithDue} طالب)</span>
           </div>
           <div class="gov-card">
             <span class="gov-lbl">💰 إجمالي الأرصدة التعويضية</span>
-            <span class="gov-val" style="color:#16a34a;">${totalCreditAll.toFixed(2)} ج.م</span>
+            <span class="gov-val" style="color:#2563eb;">${totalCreditAll.toFixed(2)} ج.م</span>
           </div>
         `;
       }
 
-      const search = (document.getElementById('studentSearchInput').value || '').trim().toLowerCase();
+      const rawSearch = document.getElementById('studentSearchInput').value || '';
+      const normSearch = normalizeArabicText(rawSearch);
+
       const filtered = allStudents.filter(p => {
-        const matchesSearch =
-          (p.displayName || '').toLowerCase().includes(search) ||
-          (p.studentNamesList || '').toLowerCase().includes(search) ||
-          (p.email || '').toLowerCase().includes(search) ||
-          Object.keys(p.courses || {}).some(c => c.toLowerCase().includes(search));
+        const matchesSearch = !normSearch ||
+          normalizeArabicText(p.displayName).includes(normSearch) ||
+          normalizeArabicText(p.studentNamesList).includes(normSearch) ||
+          normalizeArabicText(p.email).includes(normSearch) ||
+          Object.keys(p.courses || {}).some(c => normalizeArabicText(c).includes(normSearch));
         if (!matchesSearch) return false;
 
         if (studentQuickFilter === 'due') return (p.totalUnpaidDueAmount || 0) > 0;
         if (studentQuickFilter === 'credit') return (p.availableCredit || 0) > 0;
+        if (studentQuickFilter === 'discount100') return (p.discount100Count || 0) > 0;
         if (studentQuickFilter === 'low_att') {
           const comm = computeStudentCommitment(p);
           return (comm.rate !== null && comm.rate < 80) || (p.missedOrNoShowCount || 0) > 0;
@@ -1599,11 +2009,10 @@
         return;
       }
 
-      // تحديد الطالب المعروض: إذا لم يُختر بعد أو لم يعد ضمن الفلتر، نختار أول طالب في الفهرس (أو الكل إذا ضغط عرض الكل)
       if (selectedStudentKey !== 'ALL') {
-        const existsInFiltered = filtered.some(p => p.displayName === selectedStudentKey);
+        const existsInFiltered = filtered.some(p => p.normName === selectedStudentKey);
         if (!existsInFiltered) {
-          selectedStudentKey = filtered[0].displayName;
+          selectedStudentKey = filtered[0].normName;
         }
       }
 
@@ -1611,12 +2020,12 @@
         showAllBtn.classList.toggle('active', selectedStudentKey === 'ALL');
       }
 
-      // بناء الفهرس الجانبي للطلاب
       if (indexListEl) {
         indexListEl.innerHTML = filtered.map(p => {
-          const isSelected = selectedStudentKey === p.displayName;
+          const isSelected = selectedStudentKey === p.normName;
           const due = p.totalUnpaidDueAmount || 0;
           const cred = p.availableCredit || 0;
+          const disc100 = p.discount100Count || 0;
           const comm = computeStudentCommitment(p);
           const coursesCount = Object.keys(p.courses || {}).length;
 
@@ -1628,12 +2037,16 @@
           } else if (cred > 0) {
             dotClass = 'dot-green';
             statusSnippet = `رصيد: ${cred.toFixed(0)} ج.م`;
+          } else if (disc100 > 0 && (p.totalPaidAmount || 0) === 0) {
+            dotClass = 'dot-purple';
+            statusSnippet = `منحة 100%`;
           }
 
           const attTag = comm.rate !== null ? `التزام ${comm.rate}%` : 'مسجل';
+          const safeNormArg = p.normName.replace(/'/g, "\'");
 
           return `
-            <div class="sidebar-item ${isSelected ? 'active' : ''}" onclick="selectStudentFromIndex('${p.displayName.replace(/'/g, "\'")}')">
+            <div class="sidebar-item ${isSelected ? 'active' : ''}" onclick="selectStudentFromIndex('${safeNormArg}')">
               <div class="si-top">
                 <span class="si-name" title="${p.displayName}">${p.displayName}</span>
                 <span class="dot-indicator ${dotClass}"></span>
@@ -1649,7 +2062,7 @@
 
       const toRender = selectedStudentKey === 'ALL'
         ? filtered
-        : filtered.filter(p => p.displayName === selectedStudentKey);
+        : filtered.filter(p => p.normName === selectedStudentKey);
 
       let html = '';
       toRender.forEach((p, idx) => {
@@ -1657,8 +2070,8 @@
         const coursesList = Object.values(p.courses || {});
         const hasSessionStats = (p.totalSessions || 0) > 0;
         const comm = computeStudentCommitment(p);
+        const historyList = p.sessionHistory || [];
 
-        // شارات التنبيهات والتشخيص السريع بنظرة واحدة
         const insightBadges = [];
         if ((p.totalUnpaidDueAmount || 0) > 0) {
           insightBadges.push(`<span class="status-unpaid">🔴 عليه مستحقات: ${(p.totalUnpaidDueAmount || 0).toFixed(2)} ج.م (${p.unpaidDueSessionsCount || 0} حصص)</span>`);
@@ -1667,7 +2080,11 @@
         }
 
         if ((p.availableCredit || 0) > 0) {
-          insightBadges.push(`<span class="status-cloud">💰 رصيد تعويضات متاح: ${(p.availableCredit || 0).toFixed(2)} ج.م</span>`);
+          insightBadges.push(`<span class="status-cloud">💰 إجمالي الرصيد المتاح: ${(p.availableCredit || 0).toFixed(2)} ج.م</span>`);
+        }
+
+        if ((p.discount100Count || 0) > 0) {
+          insightBadges.push(`<span class="status-free">🎁 خصم 100% (منحة): ${p.discount100Count} حصة (دخل 0 ج.م)</span>`);
         }
 
         if (comm.rate !== null) {
@@ -1694,14 +2111,93 @@
                 <td>${c.total || 0}</td>
                 <td>${c.paidCount || 0} (${(c.paidAmount || 0).toFixed(2)} ج.م)</td>
                 <td>${c.unpaidCount || 0} (${(c.unpaidAmount || 0).toFixed(2)} ج.م)</td>
+                <td>${c.freeOrDisc100Count || 0}</td>
                 <td>${c.canceledCount || 0}</td>
               </tr>
             `).join('')
-          : `<tr><td colspan="6" style="text-align:center; color:#6b7280;">لا توجد تفاصيل حصص مسجلة</td></tr>`;
+          : `<tr><td colspan="7" style="text-align:center; color:#6b7280;">لا توجد تفاصيل كورسات مسجلة</td></tr>`;
+
+        // بناء جدول سجل الحصص التفصيلي للطالب المختار
+        let ledgerHtml = '';
+        if (selectedStudentKey !== 'ALL') {
+          const filteredSessions = historyList.filter(s => {
+            if (sessionLedgerFilter === 'all') return true;
+            if (sessionLedgerFilter === 'paid') return s.category === 'paid';
+            if (sessionLedgerFilter === 'unpaid') return s.category === 'unpaid';
+            if (sessionLedgerFilter === 'credit') return s.category === 'credit';
+            if (sessionLedgerFilter === 'free') return s.category === 'free' || s.category === 'discount100';
+            return true;
+          });
+
+          const sessionRowsHtml = filteredSessions.length
+            ? filteredSessions.map((s, sIdx) => {
+                const badgeCls = s.badgeType === 'plus' ? 'ledger-badge-plus' : (s.badgeType === 'minus' ? 'ledger-badge-minus' : 'ledger-badge-neutral');
+                const paidLabel = s.discount >= 100
+                  ? `<span class="status-free">خصم 100%</span>`
+                  : (s.paid === 1 ? `<span class="status-paid">مدفوعة</span>` : `<span class="status-unpaid">غير مدفوعة</span>`);
+                return `
+                  <tr>
+                    <td>${sIdx + 1}</td>
+                    <td style="direction:ltr; text-align:right; white-space:nowrap;">${s.date}</td>
+                    <td><b>${s.course}</b><br><span style="font-size:0.65rem; color:#64748b;">👨‍🏫 ${s.teacher}</span></td>
+                    <td>${s.durationMins} د <span style="font-size:0.63rem; color:#64748b;">(أصل ${s.originalMins}د)</span></td>
+                    <td><span class="code-tag">${s.type}</span> / <span class="code-tag">${s.status}</span></td>
+                    <td>${paidLabel}</td>
+                    <td><span class="${badgeCls}">${s.effectText}</span></td>
+                  </tr>
+                `;
+              }).join('')
+            : `<tr><td colspan="7" style="text-align:center; color:#6b7280; padding:12px;">لا توجد حصص مطابقة لهذا الفلتر (ارفع ملف الإكسل لتحديث سجل الحصص التفصيلي).</td></tr>`;
+
+          ledgerHtml = `
+            <div class="session-ledger-section">
+              <div class="session-ledger-header">
+                <div class="session-ledger-title">📋 سجل الحصص التفصيلي ومصدر كل عملية مالية (${filteredSessions.length} من ${historyList.length} حصة)</div>
+                <div class="ledger-filter-pills">
+                  <button class="qf-pill ${sessionLedgerFilter === 'all' ? 'active' : ''}" onclick="setSessionLedgerFilter('all')">الكل (${historyList.length})</button>
+                  <button class="qf-pill ${sessionLedgerFilter === 'paid' ? 'active' : ''}" onclick="setSessionLedgerFilter('paid')">💵 المدفوعة</button>
+                  <button class="qf-pill ${sessionLedgerFilter === 'unpaid' ? 'active' : ''}" onclick="setSessionLedgerFilter('unpaid')">🔴 المستحقة</button>
+                  <button class="qf-pill ${sessionLedgerFilter === 'credit' ? 'active' : ''}" onclick="setSessionLedgerFilter('credit')">💰 حركة الرصيد/التعويض</button>
+                  <button class="qf-pill ${sessionLedgerFilter === 'free' ? 'active' : ''}" onclick="setSessionLedgerFilter('free')">🎁 مجاني / خصم 100%</button>
+                </div>
+              </div>
+              <div style="overflow-x:auto; max-height:420px; border:1px solid #e2e8f0; border-radius:8px;">
+                <table class="sp-sessions-table">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>التاريخ والوقت</th>
+                      <th>الكورس والمعلم</th>
+                      <th>المدة</th>
+                      <th>النوع / الحالة</th>
+                      <th>الدفع</th>
+                      <th>الأثر المالي ومصدر الرقم</th>
+                    </tr>
+                  </thead>
+                  <tbody>${sessionRowsHtml}</tbody>
+                </table>
+              </div>
+            </div>
+          `;
+        }
 
         const sourceTag = p.isFromCloudOnly
           ? `<span class="status-cloud">مسجل بالداتابيز ☁️</span>`
           : `<span class="status-paid">محدّث من الملف ✓</span>`;
+
+        const walletControlHtml = selectedStudentKey !== 'ALL' ? `
+          <div class="wallet-adjust-box">
+            <div>
+              <b>🏦 محفظة الرصيد المرحّل في الداتابيز:</b>
+              <span style="color:#065f46; font-weight:800;">${(p.savedWalletCredit || 0).toFixed(2)} ج.م</span>
+              <span style="color:#6b7280; font-size:0.68rem;">(يُخصم تلقائياً عند حجز حصص جديدة)</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <input type="number" step="0.5" id="manualWalletInput" class="inline-edit" style="background:#fff; width:85px;" value="${(p.savedWalletCredit || 0).toFixed(2)}" />
+              <button class="btn btn-gold" onclick="manualUpdateWallet('${p.displayName.replace(/'/g, "\'")}')">💾 حفظ الرصيد</button>
+            </div>
+          </div>
+        ` : '';
 
         html += `
           <div class="student-profile-card">
@@ -1724,21 +2220,23 @@
               ${insightBadges.join('')}
             </div>` : ''}
 
+            ${walletControlHtml}
+
             <div class="kpi-grid">
+              <div class="kpi-box green">
+                <div class="kpi-title">💵 إجمالي ما دفعه طول السنة</div>
+                <div class="kpi-val">${(p.totalPaidAmount || 0).toFixed(2)} ج.م</div>
+                <div class="kpi-sub">${p.paidSessionsCount || 0} حصة مدفوعة فعلياً</div>
+              </div>
               <div class="kpi-box red">
                 <div class="kpi-title">🧾 المستحق غير المدفوع</div>
                 <div class="kpi-val">${(p.totalUnpaidDueAmount || 0).toFixed(2)} ج.م</div>
                 <div class="kpi-sub">${p.unpaidDueSessionsCount || 0} حصص مستحقة</div>
               </div>
               <div class="kpi-box blue">
-                <div class="kpi-title">💰 الرصيد التعويضي المتاح</div>
+                <div class="kpi-title">💰 إجمالي الرصيد المتاح</div>
                 <div class="kpi-val">${(p.availableCredit || 0).toFixed(2)} ج.م</div>
-                <div class="kpi-sub">من إلغاءات/فروق مدد</div>
-              </div>
-              <div class="kpi-box green">
-                <div class="kpi-title">💵 إجمالي ما دفعه الطالب</div>
-                <div class="kpi-val">${(p.totalPaidAmount || 0).toFixed(2)} ج.م</div>
-                <div class="kpi-sub">${p.paidSessionsCount || 0} حصة مدفوعة</div>
+                <div class="kpi-sub">محفظة ${(p.savedWalletCredit || 0).toFixed(0)} + ملف ${(p.fileAutoCredit || 0).toFixed(0)}</div>
               </div>
               <div class="kpi-box purple">
                 <div class="kpi-title">📈 نسبة الالتزام بالحصص</div>
@@ -1748,7 +2246,7 @@
               <div class="kpi-box amber">
                 <div class="kpi-title">📚 إجمالي الحصص / الساعات</div>
                 <div class="kpi-val">${p.totalSessions || 0} حصة</div>
-                <div class="kpi-sub">${hours} ساعة تدريبية</div>
+                <div class="kpi-sub">${hours} ساعة (${p.freeSessionsCount || 0} مجاني/منحة)</div>
               </div>
             </div>
 
@@ -1767,7 +2265,7 @@
                 </div>
               </div>
             </div>
-            ` : `<div style="font-size:0.74rem; color:#6b7280; background:#f8fafc; padding:8px 10px; border-radius:8px; margin-bottom:10px; text-align:center;">ℹ️ هذا الطالب مسجل بقاعدة البيانات بمدده القياسية، وستظهر الرسوم البيانية المالية التفصيلية تلقائياً عند معالجة أول ملف Export له.</div>`}
+            ` : `<div style="font-size:0.74rem; color:#6b7280; background:#f8fafc; padding:8px 10px; border-radius:8px; margin-bottom:10px; text-align:center;">ℹ️ هذا الطالب مسجل بقاعدة البيانات بمدده القياسية، وستظهر الرسوم البيانية وسجل الحصص التفصيلي تلقائياً عند معالجة أول ملف Export له.</div>`}
 
             <div style="overflow-x:auto;">
               <table class="sp-courses-table">
@@ -1776,14 +2274,17 @@
                     <th>الكورس</th>
                     <th>المدة القياسية</th>
                     <th>إجمالي الحصص</th>
-                    <th>المدفوع</th>
+                    <th>المدفوع الفعلي</th>
                     <th>غير المدفوع</th>
+                    <th>مجاني / خصم 100%</th>
                     <th>ملغي / مستبعد</th>
                   </tr>
                 </thead>
                 <tbody>${courseRows}</tbody>
               </table>
             </div>
+
+            ${ledgerHtml}
           </div>
         `;
       });
@@ -1798,7 +2299,7 @@
           activeCharts.push(new Chart(sCtx, {
             type: 'doughnut',
             data: {
-              labels: ['مدفوعة', 'مستحقة (غير مدفوعة)', 'مجانية/تجريبية', 'ملغاة', 'Missed / No Show'],
+              labels: ['مدفوعة', 'مستحقة', 'مجانية/خصم 100%', 'ملغاة', 'Missed / No Show'],
               datasets: [{
                 data: [
                   p.paidSessionsCount || 0,
@@ -1807,7 +2308,7 @@
                   p.canceledSessionsCount || 0,
                   p.missedOrNoShowCount || 0
                 ],
-                backgroundColor: ['#16a34a', '#dc2626', '#2563eb', '#f59e0b', '#64748b'],
+                backgroundColor: ['#16a34a', '#dc2626', '#9333ea', '#f59e0b', '#64748b'],
                 borderWidth: 1
               }]
             },
@@ -1826,11 +2327,11 @@
           activeCharts.push(new Chart(fCtx, {
             type: 'bar',
             data: {
-              labels: ['إجمالي المدفوع', 'رصيد التعويضات', 'المستحق حالياً'],
+              labels: ['إجمالي المدفوع', 'الرصيد المتاح', 'المستحق حالياً'],
               datasets: [{
                 label: 'المبلغ (ج.م)',
                 data: [p.totalPaidAmount || 0, p.availableCredit || 0, p.totalUnpaidDueAmount || 0],
-                backgroundColor: ['#1b5e20', '#c59b27', '#dc2626'],
+                backgroundColor: ['#1b5e20', '#2563eb', '#dc2626'],
                 borderRadius: 6
               }]
             },
@@ -1889,10 +2390,24 @@
       renderInvoices();
     }
 
-    async function commitInvoiceNumberToCloud(invIndex) {
+    async function commitInvoiceNumberAndWalletToCloud(invIndex) {
       const inv = generatedInvoices[invIndex];
       if (!inv) return;
 
+      // 1. حساب الرصيد المتبقي بعد خصم الحصص الجديدة في هذه الفاتورة وترحيله للداتابيز
+      const grossTotal = inv.priceAfterDiscount * inv.sessions.length;
+      const totalPaid = inv.creditBalance + inv.manualPaid;
+      const remainingWalletCredit = Math.max(0, totalPaid - grossTotal);
+
+      await persistStudentWalletBalance(
+        inv.displayName,
+        inv.course,
+        remainingWalletCredit,
+        inv.invoiceNumber,
+        `ترحيل تلقائي عند إصدار الفاتورة ${inv.invoiceNumber}`
+      );
+
+      // 2. تحديث الرقم التسلسلي للفاتورة في السحابة
       const parts = inv.invoiceNumber.split('-');
       let seqNum = null;
       for (let i = parts.length - 1; i >= 0; i--) {
@@ -1927,6 +2442,7 @@
       }
 
       inv.isIssued = true;
+      inv.savedWalletAfterIssue = remainingWalletCredit;
       renderInvoices();
     }
 
@@ -1941,17 +2457,20 @@
 
     function renderInvoices() {
       const container = document.getElementById('invoicesContainer');
-      const search = document.getElementById('searchInput').value.trim().toLowerCase();
+      const rawSearch = document.getElementById('searchInput').value || '';
+      const normSearch = normalizeArabicText(rawSearch);
+
       const filtered = generatedInvoices.filter(inv =>
-        inv.displayName.toLowerCase().includes(search) ||
-        inv.studentName.toLowerCase().includes(search) ||
-        inv.course.toLowerCase().includes(search)
+        !normSearch ||
+        normalizeArabicText(inv.displayName).includes(normSearch) ||
+        normalizeArabicText(inv.studentName).includes(normSearch) ||
+        normalizeArabicText(inv.course).includes(normSearch)
       );
 
       document.getElementById('filterBar').style.display = 'flex';
 
       if (!filtered.length) {
-        container.innerHTML = `<div class="empty-state"><h3>لا توجد فواتير غير مدفوعة مطابقة</h3><p>جميع الحصص مسددة أو الملف لا يحتوي على بيانات مستحقة.</p></div>`;
+        container.innerHTML = `<div class="empty-state"><h3>لا توجد فواتير غير مدفوعة مطابقة</h3><p>جميع الحصص مسددة أو ذات خصم 100% أو لا توجد بيانات مستحقة.</p></div>`;
         return;
       }
 
@@ -1973,10 +2492,14 @@
           sessionsHtml += inv.creditNotes.map(n => `<div style="color:#166534;">• ${n}</div>`).join('');
         }
 
-        const issuedBadge = inv.isIssued ? `<span class="badge-issued">تم الإصدار ✓</span>` : '';
+        const issuedBadge = inv.isIssued ? `<span class="badge-issued">تم الإصدار وحفظ الرصيد (${(inv.savedWalletAfterIssue ?? Math.max(0, currentBalance)).toFixed(2)} ج.م) ✓</span>` : '';
+        const savedWalletNotice = (inv.savedWalletCredit || 0) > 0
+          ? `<div class="wallet-banner"><span>🏦 تم استدعاء رصيد مرحّل من قاعدة البيانات تلقائياً:</span><span>+${inv.savedWalletCredit.toFixed(2)} ج.م</span></div>`
+          : '';
 
         html += `
           <div class="invoice-wrapper">
+            ${savedWalletNotice}
             <div class="invoice-card" id="inv-card-${idx}">
               <div class="inv-header">
                 <div class="inv-brand">
@@ -1998,11 +2521,11 @@
                 <tr><td class="lbl">💵 سعر الحصة قبل الخصم :</td><td class="val">${inv.priceBeforeDiscount.toFixed(2)}</td></tr>
                 <tr><td class="lbl">🎁 نسبة الخصم :</td><td class="val">${inv.discountPercent}%</td></tr>
                 <tr><td class="lbl">💵 سعر الحصة بعد الخصم :</td><td class="val">${inv.priceAfterDiscount.toFixed(2)}</td></tr>
-                <tr><td class="lbl">💰 رصيد (إلغاءات مدفوعة):</td><td class="val"><input type="number" step="0.5" class="inline-edit" value="${inv.creditBalance.toFixed(2)}" onchange="updateManualField(${idx}, 'creditBalance', this.value)" /></td></tr>
+                <tr><td class="lbl">💰 رصيد (محفظة + إلغاءات):</td><td class="val"><input type="number" step="0.5" class="inline-edit" value="${inv.creditBalance.toFixed(2)}" onchange="updateManualField(${idx}, 'creditBalance', this.value)" /></td></tr>
                 <tr><td class="lbl" style="background:#e6f4ea; color:#137333;">💵 المبلغ المدفوع الآن :</td><td class="val" style="background:#e6f4ea;"><input type="number" step="0.5" class="inline-edit" style="background:#fff;" value="${inv.manualPaid}" onchange="updateManualField(${idx}, 'manualPaid', this.value)" placeholder="المبلغ" /></td></tr>
                 <tr class="total-highlight"><td class="lbl">🔅 إجمالي المستحق :</td><td class="val">${Math.max(0, netDue).toFixed(2)} ج.م</td></tr>
                 <tr><td class="lbl">💳 حالة الدفع :</td><td class="val-rtl"><span class="${isPaid ? 'status-paid' : 'status-unpaid'}">${isPaid ? 'مدفوع ✓' : 'غير مدفوع'}</span></td></tr>
-                <tr class="total-highlight"><td class="lbl">💰 الرصيد الحالي :</td><td class="val">${currentBalance.toFixed(2)} ج.م</td></tr>
+                <tr class="total-highlight"><td class="lbl">💰 الرصيد الحالي (يُحفظ عند الإصدار) :</td><td class="val">${currentBalance.toFixed(2)} ج.م</td></tr>
               </table>
               <div class="inv-footer-note">معهد كُن لتعليم القرآن الكريم واللغة العربية والعلوم الشرعية</div>
             </div>
@@ -2010,8 +2533,8 @@
               <button class="details-toggle" onclick="toggleDetails(${idx})">عرض تفاصيل الحصص والرصيد (${count} حصص)</button>
               <div class="sessions-list" id="sessions-${idx}">${sessionsHtml}</div>
               <div class="card-actions">
-                <button class="btn btn-primary" onclick="downloadInvoiceImage(${idx}, '${inv.displayName.replace(/'/g, '')}')">📸 تحميل كصورة</button>
-                <button class="btn btn-whatsapp" onclick="shareWhatsApp(${idx})">💬 واتساب</button>
+                <button class="btn btn-primary" onclick="downloadInvoiceImage(${idx})">📸 إصدار وتحميل كصورة</button>
+                <button class="btn btn-whatsapp" onclick="shareWhatsApp(${idx})">💬 إصدار وإرسال واتساب</button>
               </div>
             </div>
           </div>
@@ -2026,8 +2549,9 @@
       el.style.display = el.style.display === 'block' ? 'none' : 'block';
     }
 
-    async function downloadInvoiceImage(idx, studentName) {
+    async function downloadInvoiceImage(idx) {
       const inv = generatedInvoices[idx];
+      if (!inv) return;
       const card = document.getElementById(`inv-card-${idx}`);
       const inputs = card.querySelectorAll('input');
       inputs.forEach(inp => { inp.style.border = 'none'; inp.style.background = 'transparent'; });
@@ -2035,22 +2559,29 @@
       inputs.forEach(inp => { inp.style.border = ''; inp.style.background = ''; });
       
       const link = document.createElement('a');
-      link.download = `إيصال_${studentName}_${inv.invoiceNumber}.png`;
+      link.download = `إيصال_${inv.displayName}_${inv.invoiceNumber}.png`;
       link.href = canvas.toDataURL('image/png');
       link.click();
 
-      await commitInvoiceNumberToCloud(idx);
+      await commitInvoiceNumberAndWalletToCloud(idx);
     }
 
     async function shareWhatsApp(idx) {
       const inv = generatedInvoices[idx];
+      if (!inv) return;
       const card = document.getElementById(`inv-card-${idx}`);
       const netDue = Math.max(0, (inv.priceAfterDiscount * inv.sessions.length) - (inv.creditBalance + inv.manualPaid));
       const statusText = netDue <= 0 ? "مدفوع ✓ (تم استلام المبلغ بنجاح)" : `غير مدفوع (المتبقي: ${netDue.toFixed(2)} ج.م)`;
       
-      const msg = `السلام عليكم ورحمة الله وبركاته 🌿\n*🧾 إيصال فاتورة معهد كُن*\n*رقم الفاتورة:* ${inv.invoiceNumber}\n*👤 الطالب:* ${inv.displayName}\n*📚 الكورس:* ${inv.course}\n*💳 الحالة:* *${statusText}*\nجزاكم الله خيراً ✨`;
+      const msg = `السلام عليكم ورحمة الله وبركاته 🌿
+*🧾 إيصال فاتورة معهد كُن*
+*رقم الفاتورة:* ${inv.invoiceNumber}
+*👤 الطالب:* ${inv.displayName}
+*📚 الكورس:* ${inv.course}
+*💳 الحالة:* *${statusText}*
+جزاكم الله خيراً ✨`;
 
-      await commitInvoiceNumberToCloud(idx);
+      await commitInvoiceNumberAndWalletToCloud(idx);
 
       if (navigator.canShare) {
         try {
