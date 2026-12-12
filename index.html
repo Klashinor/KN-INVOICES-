@@ -297,13 +297,14 @@
       color: #1f2937;
       width: 100%;
       text-align: center;
-      letter-spacing: -0.2px;
-      word-spacing: 1px;
+      /* لا تستخدم letter-spacing أو word-spacing هنا: html2canvas يفكّ اتصال الحروف العربية عند استخدامهما */
+      letter-spacing: normal;
+      word-spacing: normal;
     }
 
     .card-actions {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr;
       gap: 6px;
       margin-top: 8px;
     }
@@ -859,7 +860,7 @@
       <div class="formula-box">
         • <b>تصنيف الحالات (<span class="code-tag">status</span>) وأنواع الحصص (<span class="code-tag">session_type</span>):</b><br>
         &nbsp;&nbsp;- الأنواع: <span class="code-tag">1=TRIAL</span>، <span class="code-tag">2=FREE</span>، <span class="code-tag">3=PAYABLE</span>، <span class="code-tag">4=RESCHEDULED</span>، <span class="code-tag">5=INTERVIEW</span>، <span class="code-tag">6=MAKE-UP</span>.<br>
-        &nbsp;&nbsp;- الحالات: <span class="code-tag">1=PENDING</span>، <span class="code-tag">2=CONFIRMED</span>، <span class="code-tag">4=REJECTED</span>، <span class="code-tag">5=STUD.CANCEL</span>، <span class="code-tag">8=TEACH.CANCEL</span>، <span class="code-tag">11=APPROVED</span>، <span class="code-tag">13=NO SHOW</span>، إضافة إلى <span class="code-tag">MISSED</span> و <span class="code-tag">TEACH.ABSENT</span>.<br>
+        &nbsp;&nbsp;- الحالات: <span class="code-tag">1=PENDING</span>، <span class="code-tag">2=CONFIRMED</span>، <span class="code-tag">4=REJECTED</span>، <span class="code-tag">5=STUD.CANCEL</span>، <span class="code-tag">8=TEACH.CANCEL</span>، <span class="code-tag">11=APPROVED</span>، <span class="code-tag">12=REJECTED (مرفوض إدارياً)</span>، <span class="code-tag">13=NO SHOW</span>، إضافة إلى <span class="code-tag">MISSED</span> و <span class="code-tag">TEACH.ABSENT</span>.<br>
         • <b>قاعدة الخصم 100% والمنح المجانية (<span class="code-tag">discount_value = 100</span> أو <span class="code-tag">selling_price = 0</span>):</b><br>
         &nbsp;&nbsp;- أي حصة خصمها 100% أو سعر بيعها الفعلي <span class="code-tag">0 ج.م</span> تُعامل مالياً بقيمة <b>صفر</b>: لا تدخل في إجمالي مدفوعات الطالب السنوية، ولا تُولّد فواتير مطالبة، ولا تُحتسب كإيراد للمعهد، وتظهر بوضوح كـ <b>منحة / خصم 100%</b> في سجل الحصص.<br>
         • <b>محفظة الطالب التراكمية (<span class="code-tag">walletCredit</span>):</b><br>
@@ -1357,7 +1358,7 @@
       const statusNum = Number(row['status'] || row['Status'] || row['STATUS']);
       if (statusNum === 1 || rawStatus === 'PENDING') return 'PENDING';
       if (statusNum === 2 || rawStatus === 'CONFIRMED') return 'CONFIRMED';
-      if (statusNum === 4 || rawStatus === 'REJECTED') return 'REJECTED';
+      if (statusNum === 4 || statusNum === 12 || rawStatus === 'REJECTED') return 'REJECTED'; // 12 = مرفوض إدارياً
       if (statusNum === 5 || rawStatus === 'STUD. CANCEL' || rawStatus === 'STUD.CANCEL') return 'STUD_CANCEL';
       if (statusNum === 8 || rawStatus === 'TEACH. CANCEL' || rawStatus === 'TEACH.CANCEL') return 'TEACH_CANCEL';
       if (statusNum === 11 || rawStatus === 'APPROVED') return 'APPROVED';
@@ -1628,7 +1629,7 @@
             priceBeforeDiscount: isNaN(computedBeforeDisc) ? sellingPrice : computedBeforeDisc,
             discountPercent: discountVal,
             priceAfterDiscount: sellingPrice,
-            earliestDueDate: row['date_updated'] || row['Date created'] || row['date_reserved'],
+            earliestDueDate: row['Date created'] || row['date_reserved'] || row['date_updated'],
             savedWalletCredit: savedWalletCredit,
             fileAutoCredit: fileAutoCredit,
             creditBalance: savedWalletCredit + fileAutoCredit,
@@ -1638,6 +1639,13 @@
           };
         }
 
+        // تاريخ الاستحقاق = أقدم تاريخ حجز (Date created) بين حصص الفاتورة
+        {
+          const cand = row['Date created'] || row['date_reserved'] || row['date_updated'];
+          if (cand && formatDateTime(cand) < formatDateTime(groups[groupKey].earliestDueDate)) {
+            groups[groupKey].earliestDueDate = cand;
+          }
+        }
         groups[groupKey].sessions.push({
           date: formatDateTime(row['date_reserved'] || row['Date']),
           teacher: row['Teacher'] || '-',
@@ -2464,6 +2472,15 @@
       generatedInvoices[index].invoiceNumber = newVal;
     }
 
+    // تنظيف الاسم للعرض فقط (لا يغيّر مفتاح الطالب المحفوظ): إزالة "_" والأرقام في آخر الاسم
+    function cleanDisplayName(name) {
+      return String(name || '')
+        .replace(/_+/g, ' ')
+        .replace(/[\s\u00A0]*[0-9٠-٩]+[\s\u00A0]*$/, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
     function renderInvoices() {
       const container = document.getElementById('invoicesContainer');
       const rawSearch = document.getElementById('searchInput').value || '';
@@ -2522,7 +2539,7 @@
               </div>
               <div class="section-label">معلومات الحجز والحساب</div>
               <table class="inv-table">
-                <tr><td class="lbl">👤 اسم الطالب / الوالد :</td><td class="val-rtl student-highlight">${inv.displayName}</td></tr>
+                <tr><td class="lbl">👤 اسم الطالب / الوالد :</td><td class="val-rtl student-highlight">${cleanDisplayName(inv.displayName)}</td></tr>
                 <tr><td class="lbl">📚 اسم الكورس :</td><td class="val">${inv.course}</td></tr>
                 <tr><td class="lbl">🕙 تاريخ الاستحقاق :</td><td class="val">${formatDateTime(inv.earliestDueDate)}</td></tr>
                 <tr><td class="lbl">🕰 مدة الحصص :</td><td class="val">${inv.duration}</td></tr>
@@ -2544,7 +2561,6 @@
               <div class="sessions-list" id="sessions-${idx}">${sessionsHtml}</div>
               <div class="card-actions">
                 <button class="btn btn-primary" onclick="downloadInvoiceImage(${idx})">📸 إصدار وتحميل كصورة</button>
-                <button class="btn btn-whatsapp" onclick="shareWhatsApp(${idx})">💬 إصدار وإرسال واتساب</button>
               </div>
             </div>
           </div>
@@ -2569,53 +2585,11 @@
       inputs.forEach(inp => { inp.style.border = ''; inp.style.background = ''; });
       
       const link = document.createElement('a');
-      link.download = `إيصال_${inv.displayName}_${inv.invoiceNumber}.png`;
+      link.download = `إيصال_${cleanDisplayName(inv.displayName)}_${inv.invoiceNumber}.png`;
       link.href = canvas.toDataURL('image/png');
       link.click();
 
       await commitInvoiceNumberAndWalletToCloud(idx);
-    }
-
-    async function shareWhatsApp(idx) {
-      const inv = generatedInvoices[idx];
-      if (!inv) return;
-      const card = document.getElementById(`inv-card-${idx}`);
-      const netDue = Math.max(0, (inv.priceAfterDiscount * inv.sessions.length) - (inv.creditBalance + inv.manualPaid));
-      const statusText = netDue <= 0 ? "مدفوع ✓ (تم استلام المبلغ بنجاح)" : `غير مدفوع (المتبقي: ${netDue.toFixed(2)} ج.م)`;
-      
-      const msg = `السلام عليكم ورحمة الله وبركاته 🌿
-*🧾 إيصال فاتورة معهد كُن*
-*رقم الفاتورة:* ${inv.invoiceNumber}
-*👤 الطالب:* ${inv.displayName}
-*📚 الكورس:* ${inv.course}
-*💳 الحالة:* *${statusText}*
-جزاكم الله خيراً ✨`;
-
-      await commitInvoiceNumberAndWalletToCloud(idx);
-
-      if (navigator.canShare) {
-        try {
-          const canvas = await html2canvas(card, { scale: 2.5, backgroundColor: '#ffffff' });
-          canvas.toBlob(async (blob) => {
-            const file = new File([blob], `${inv.displayName}_Receipt.png`, { type: 'image/png' });
-            if (navigator.canShare({ files: [file] })) {
-              await navigator.share({ files: [file], title: 'إيصال معهد كُن', text: msg });
-              return;
-            }
-          });
-        } catch (e) {}
-      }
-
-      const inputs = card.querySelectorAll('input');
-      inputs.forEach(inp => { inp.style.border = 'none'; inp.style.background = 'transparent'; });
-      const canvas = await html2canvas(card, { scale: 3, backgroundColor: '#ffffff', useCORS: true });
-      inputs.forEach(inp => { inp.style.border = ''; inp.style.background = ''; });
-      const link = document.createElement('a');
-      link.download = `إيصال_${inv.displayName}_${inv.invoiceNumber}.png`;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
-
-      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
     }
   </script>
 </body>
