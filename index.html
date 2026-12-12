@@ -175,8 +175,13 @@
       background: #ffffff;
       border: 2px solid #d4af37;
       border-radius: 10px;
-      padding: 12px;
+      padding: 8px 10px;
       position: relative;
+      aspect-ratio: 1 / 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-sizing: border-box;
     }
 
     .inv-header {
@@ -184,13 +189,13 @@
       align-items: center;
       justify-content: space-between;
       border-bottom: 1.5px solid #f0ebe0;
-      padding-bottom: 8px;
-      margin-bottom: 8px;
+      padding-bottom: 5px;
+      margin-bottom: 4px;
     }
-    .inv-brand { display: flex; align-items: center; gap: 8px; }
+    .inv-brand { display: flex; align-items: center; gap: 6px; }
     .inv-logo {
-      width: 44px;
-      height: 44px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
       border: 1.5px solid var(--gold);
       background: #fff;
@@ -202,51 +207,51 @@
     }
     .inv-logo img { width: 100%; height: 100%; object-fit: contain; }
     .brand-text h2 { margin: 0; font-size: 0.9rem; color: var(--primary); font-weight: 800; }
-    .brand-text p { margin: 0; font-size: 0.62rem; color: var(--gold); font-weight: 700; }
+    .brand-text p { margin: 0; font-size: 0.62rem; color: var(--gold); font-weight: 800; }
 
     .inv-title-box { text-align: left; }
     .inv-title-box .title { font-size: 0.8rem; font-weight: 800; color: #111827; }
     .inv-num-input {
-      font-size: 0.75rem;
-      color: #333;
+      font-size: 0.74rem;
+      color: #111827;
       border: 1px dashed #ccc;
       background: #fffbe6;
       text-align: left;
-      width: 175px;
-      font-weight: 700;
-      padding: 2px 4px;
+      width: 170px;
+      font-weight: 800;
+      padding: 1px 4px;
       border-radius: 4px;
     }
 
     .section-label {
       background: #f3f4f6;
-      color: #374151;
+      color: #1f2937;
       font-size: 0.72rem;
-      font-weight: 700;
-      padding: 3px 6px;
+      font-weight: 800;
+      padding: 2px 6px;
       border-radius: 4px;
-      margin-bottom: 6px;
+      margin-bottom: 3px;
       text-align: center;
     }
 
-    .inv-table { width: 100%; border-collapse: collapse; font-size: 0.76rem; }
-    .inv-table td { padding: 4px 6px; border-bottom: 1px solid #f1f5f9; }
+    .inv-table { width: 100%; border-collapse: collapse; font-size: 0.76rem; flex: 1; }
+    .inv-table td { padding: 2px 5px; border-bottom: 1px solid #f1f5f9; font-weight: 800; line-height: 1.25; }
     .inv-table tr:last-child td { border-bottom: none; }
     .inv-table td.lbl {
       background: #f8fafc;
-      color: #334155;
-      font-weight: 700;
-      width: 52%;
+      color: #1e293b;
+      font-weight: 800;
+      width: 48%;
       border-radius: 3px;
     }
     .inv-table td.val {
-      font-weight: 700;
+      font-weight: 800;
       color: #0f172a;
       text-align: left;
       direction: ltr;
     }
     .inv-table td.val-rtl {
-      font-weight: 700;
+      font-weight: 800;
       color: #0f172a;
       text-align: right;
       direction: rtl;
@@ -284,12 +289,16 @@
     }
 
     .inv-footer-note {
-      margin-top: 6px;
+      margin-top: 4px;
       padding-top: 4px;
       border-top: 1px dashed #e5e7eb;
-      font-size: 0.64rem;
-      color: #6b7280;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #1f2937;
+      width: 100%;
       text-align: center;
+      letter-spacing: -0.2px;
+      word-spacing: 1px;
     }
 
     .card-actions {
@@ -2492,7 +2501,7 @@
           sessionsHtml += inv.creditNotes.map(n => `<div style="color:#166534;">• ${n}</div>`).join('');
         }
 
-        const issuedBadge = inv.isIssued ? `<span class="badge-issued">تم الإصدار وحفظ الرصيد (${(inv.savedWalletAfterIssue ?? Math.max(0, currentBalance)).toFixed(2)} ج.م) ✓</span>` : '';
+        const adminSaveNote = `<div style="margin-top:6px; font-size:0.7rem; color:#1e40af; background:#eff6ff; border:1px solid #bfdbfe; border-radius:6px; padding:4px 8px; font-weight:700; text-align:center;">📌 ${inv.isIssued ? `يُحفظ عند الإصدار — تم حفظ الرصيد (${(inv.savedWalletAfterIssue ?? Math.max(0, currentBalance)).toFixed(2)} ج.م)` : 'يُحفظ عند الإصدار'}</div>`;
         const savedWalletNotice = (inv.savedWalletCredit || 0) > 0
           ? `<div class="wallet-banner"><span>🏦 تم استدعاء رصيد مرحّل من قاعدة البيانات تلقائياً:</span><span>+${inv.savedWalletCredit.toFixed(2)} ج.م</span></div>`
           : '';
@@ -2507,7 +2516,7 @@
                   <div class="brand-text"><h2>معهد كُن</h2><p>KN INSTITUTE</p></div>
                 </div>
                 <div class="inv-title-box">
-                  <div class="title">🧾 فاتورة الطالب ${issuedBadge}</div>
+                  <div class="title">🧾 فاتورة الطالب</div>
                   <input class="inv-num-input" value="${inv.invoiceNumber}" onchange="updateInvoiceNumber(${idx}, this.value)" title="قابل للتعديل مباشرة" />
                 </div>
               </div>
@@ -2521,14 +2530,15 @@
                 <tr><td class="lbl">💵 سعر الحصة قبل الخصم :</td><td class="val">${inv.priceBeforeDiscount.toFixed(2)}</td></tr>
                 <tr><td class="lbl">🎁 نسبة الخصم :</td><td class="val">${inv.discountPercent}%</td></tr>
                 <tr><td class="lbl">💵 سعر الحصة بعد الخصم :</td><td class="val">${inv.priceAfterDiscount.toFixed(2)}</td></tr>
-                <tr><td class="lbl">💰 رصيد (محفظة + إلغاءات):</td><td class="val"><input type="number" step="0.5" class="inline-edit" value="${inv.creditBalance.toFixed(2)}" onchange="updateManualField(${idx}, 'creditBalance', this.value)" /></td></tr>
-                <tr><td class="lbl" style="background:#e6f4ea; color:#137333;">💵 المبلغ المدفوع الآن :</td><td class="val" style="background:#e6f4ea;"><input type="number" step="0.5" class="inline-edit" style="background:#fff;" value="${inv.manualPaid}" onchange="updateManualField(${idx}, 'manualPaid', this.value)" placeholder="المبلغ" /></td></tr>
+                <tr><td class="lbl">💰 رصيد الطالب :</td><td class="val"><input type="number" step="0.5" class="inline-edit" value="${inv.creditBalance.toFixed(2)}" onchange="updateManualField(${idx}, 'creditBalance', this.value)" /></td></tr>
+                <tr><td class="lbl" style="background:#e6f4ea; color:#137333;">💵 المبلغ المدفوع :</td><td class="val" style="background:#e6f4ea;"><input type="number" step="0.5" class="inline-edit" style="background:#fff;" value="${inv.manualPaid}" onchange="updateManualField(${idx}, 'manualPaid', this.value)" placeholder="المبلغ" /></td></tr>
                 <tr class="total-highlight"><td class="lbl">🔅 إجمالي المستحق :</td><td class="val">${Math.max(0, netDue).toFixed(2)} ج.م</td></tr>
                 <tr><td class="lbl">💳 حالة الدفع :</td><td class="val-rtl"><span class="${isPaid ? 'status-paid' : 'status-unpaid'}">${isPaid ? 'مدفوع ✓' : 'غير مدفوع'}</span></td></tr>
-                <tr class="total-highlight"><td class="lbl">💰 الرصيد الحالي (يُحفظ عند الإصدار) :</td><td class="val">${currentBalance.toFixed(2)} ج.م</td></tr>
+                <tr class="total-highlight"><td class="lbl">💰 الرصيد الحالي :</td><td class="val">${currentBalance.toFixed(2)} ج.م</td></tr>
               </table>
-              <div class="inv-footer-note">معهد كُن لتعليم القرآن الكريم واللغة العربية والعلوم الشرعية</div>
+              <div class="inv-footer-note">معهد كُنْ لتعليم القرآن الكريم والدراسات الإسلامية والمناهج الدراسية</div>
             </div>
+            ${adminSaveNote}
             <div>
               <button class="details-toggle" onclick="toggleDetails(${idx})">عرض تفاصيل الحصص والرصيد (${count} حصص)</button>
               <div class="sessions-list" id="sessions-${idx}">${sessionsHtml}</div>
