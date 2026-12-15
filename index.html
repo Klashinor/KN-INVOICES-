@@ -96,6 +96,17 @@
       display: block;
     }
     .upload-box input { display: none; }
+    .issued-summary { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .issued-summary .is-box { flex: 1; min-width: 150px; background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; text-align: center; }
+    .issued-summary .is-box b { display: block; font-size: 1.15rem; }
+    .issued-summary .is-box.due b { color: #991b1b; }
+    .issued-summary .is-box.ok b { color: #166534; }
+    .issued-table { width: 100%; border-collapse: collapse; background: #fff; font-size: 0.8rem; }
+    .issued-table th { background: #f3f4f6; padding: 6px 8px; font-weight: 800; text-align: right; white-space: nowrap; }
+    .issued-table td { padding: 6px 8px; border-bottom: 1px solid #f1f5f9; font-weight: 700; }
+    .issued-table tr.row-open { background: #fff7f7; }
+    .issued-table td.num { direction: ltr; text-align: right; white-space: nowrap; }
+    .upload-box.dragover { background: #c8e6c9; border-style: solid; box-shadow: 0 0 0 3px rgba(76,175,80,.35); }
     .upload-title { font-size: 0.9rem; font-weight: 700; color: var(--primary); margin-bottom: 2px; }
     .upload-sub { font-size: 0.72rem; color: var(--muted); }
 
@@ -780,6 +791,7 @@
   <div class="nav-tabs">
     <div class="nav-tab active" id="tab-invoices" onclick="switchTab('invoices')">🧾 صفحة الفواتير</div>
     <div class="nav-tab" id="tab-students" onclick="switchTab('students')">📊 بيانات الطلاب</div>
+    <div class="nav-tab" id="tab-issued" onclick="switchTab('issued')">📒 الفواتير الصادرة</div>
     <div class="nav-tab" id="tab-logic" onclick="switchTab('logic')">🧮 قواعد الحساب والحضور</div>
   </div>
 
@@ -788,7 +800,7 @@
     <div class="control-panel">
       <label class="upload-box">
         <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" />
-        <div class="upload-title">📂 اضغط هنا لرفع ملف الإكسل (Export)</div>
+        <div class="upload-title">📂 اضغط هنا أو اسحب ملف الإكسل (Export) وارمِه في أي مكان بالصفحة</div>
         <div class="upload-sub">فحص الحضور، الإلغاءات المدفوعة، الخصومات 100%، وترحيل المحفظة المالية تلقائياً</div>
       </label>
 
@@ -854,13 +866,28 @@
   </div>
 
   <!-- ================= الصفحة الثالثة: قواعد الحساب والحضور ================= -->
+  <!-- ================= الفواتير الصادرة: المتبقي على كل طالب ================= -->
+  <div class="container-wide" id="view-issued" style="display:none;">
+    <div class="issued-summary" id="issuedSummary"></div>
+    <div class="filter-bar" style="display:flex; gap:6px; margin-bottom:8px;">
+      <input type="text" id="issuedSearch" placeholder="🔍 بحث باسم الطالب أو رقم الفاتورة أو الكورس..." oninput="renderIssuedInvoices()" />
+      <select id="issuedFilter" onchange="renderIssuedInvoices()" style="border:1px solid #cbd5e1; border-radius:8px; padding:0 8px; font-weight:700;">
+        <option value="open">عليهم مبالغ فقط</option>
+        <option value="all">الكل</option>
+        <option value="settled">المسددة فقط</option>
+      </select>
+    </div>
+    <div style="overflow-x:auto;" id="issuedTableWrap"></div>
+    <div class="upload-sub" style="margin-top:8px;">المتبقي يتحدّث عند إعادة إصدار الفاتورة بعد إدخال المبلغ المدفوع.</div>
+  </div>
+
   <div class="container" id="view-logic" style="display:none;">
     <div class="formula-card">
       <h3>1️⃣ القوانين والقواعد العامة للنظام (الحضور، الحالات، المدد، والرصيد)</h3>
       <div class="formula-box">
         • <b>تصنيف الحالات (<span class="code-tag">status</span>) وأنواع الحصص (<span class="code-tag">session_type</span>):</b><br>
         &nbsp;&nbsp;- الأنواع: <span class="code-tag">1=TRIAL</span>، <span class="code-tag">2=FREE</span>، <span class="code-tag">3=PAYABLE</span>، <span class="code-tag">4=RESCHEDULED</span>، <span class="code-tag">5=INTERVIEW</span>، <span class="code-tag">6=MAKE-UP</span>.<br>
-        &nbsp;&nbsp;- الحالات: <span class="code-tag">1=PENDING</span>، <span class="code-tag">2=CONFIRMED</span>، <span class="code-tag">4=REJECTED</span>، <span class="code-tag">5=STUD.CANCEL</span>، <span class="code-tag">8=TEACH.CANCEL</span>، <span class="code-tag">11=APPROVED</span>، <span class="code-tag">12=REJECTED (مرفوض إدارياً)</span>، <span class="code-tag">13=NO SHOW</span>، إضافة إلى <span class="code-tag">MISSED</span> و <span class="code-tag">TEACH.ABSENT</span>.<br>
+        &nbsp;&nbsp;- الحالات: <span class="code-tag">1=PENDING</span>، <span class="code-tag">2=CONFIRMED</span>، <span class="code-tag">4=REJECTED</span>، <span class="code-tag">5=STUD.CANCEL</span>، <span class="code-tag">8=TEACH.CANCEL</span>، <span class="code-tag">11=APPROVED</span>، <span class="code-tag">12=REJECTED (مرفوض إدارياً)</span>، <span class="code-tag">13=NO SHOW</span>، إضافة إلى <span class="code-tag">MISSED</span> (تُحتسب تلقائياً أيضاً: أي حصة PENDING انتهى وقتها، وأي حصة مدفوعة CONFIRMED انتهى وقتها ولم يحضرها المعلم ولا الطالب) و <span class="code-tag">TEACH.ABSENT</span>.<br>
         • <b>قاعدة الخصم 100% والمنح المجانية (<span class="code-tag">discount_value = 100</span> أو <span class="code-tag">selling_price = 0</span>):</b><br>
         &nbsp;&nbsp;- أي حصة خصمها 100% أو سعر بيعها الفعلي <span class="code-tag">0 ج.م</span> تُعامل مالياً بقيمة <b>صفر</b>: لا تدخل في إجمالي مدفوعات الطالب السنوية، ولا تُولّد فواتير مطالبة، ولا تُحتسب كإيراد للمعهد، وتظهر بوضوح كـ <b>منحة / خصم 100%</b> في سجل الحصص.<br>
         • <b>محفظة الطالب التراكمية (<span class="code-tag">walletCredit</span>):</b><br>
@@ -1021,6 +1048,9 @@
       document.getElementById('tab-invoices').classList.toggle('active', tab === 'invoices');
       document.getElementById('tab-students').classList.toggle('active', tab === 'students');
       document.getElementById('tab-logic').classList.toggle('active', tab === 'logic');
+      document.getElementById('tab-issued').classList.toggle('active', tab === 'issued');
+      document.getElementById('view-issued').style.display = tab === 'issued' ? 'block' : 'none';
+      if (tab === 'issued') renderIssuedInvoices();
 
       document.getElementById('view-invoices').style.display = tab === 'invoices' ? 'block' : 'none';
       document.getElementById('view-students').style.display = tab === 'students' ? 'block' : 'none';
@@ -1295,7 +1325,27 @@
 
     document.getElementById('fileInput').addEventListener('change', function(e) {
       const file = e.target.files[0];
+      handleExcelFile(file);
+      e.target.value = ''; // للسماح برفع نفس الملف مرة أخرى
+    });
+
+    // سحب وإفلات ملف الإكسل في أي مكان بالصفحة
+    (function setupDragDrop() {
+      const box = document.querySelector('.upload-box');
+      let depth = 0;
+      window.addEventListener('dragenter', (e) => { e.preventDefault(); depth++; box.classList.add('dragover'); });
+      window.addEventListener('dragover', (e) => { e.preventDefault(); });
+      window.addEventListener('dragleave', (e) => { e.preventDefault(); depth = Math.max(0, depth - 1); if (!depth) box.classList.remove('dragover'); });
+      window.addEventListener('drop', (e) => {
+        e.preventDefault(); depth = 0; box.classList.remove('dragover');
+        const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) { switchTab('invoices'); handleExcelFile(f); }
+      });
+    })();
+
+    function handleExcelFile(file) {
       if (!file) return;
+      if (!/\.(xlsx|xls|csv)$/i.test(file.name)) { alert('الملف لازم يكون إكسل (.xlsx / .xls) أو .csv'); return; }
       const reader = new FileReader();
       reader.onload = async function(evt) {
         const data = new Uint8Array(evt.target.result);
@@ -1305,7 +1355,7 @@
         await processCurrentDataWithCloud();
       };
       reader.readAsArrayBuffer(file);
-    });
+    }
 
     function formatDurationToMinutes(dur) {
       if (!dur && dur !== 0) return 30;
@@ -1353,11 +1403,35 @@
       return words.slice(0, 3).map(w => w[0].toUpperCase()).join('');
     }
 
+    // هل انتهى وقت الحصة فعلاً؟ (موعد الحصة + مدتها + 3 ساعات هامش لاختلاف التوقيت) حتى لا تُعتبر الحصص القادمة MISSED
+    function hasSessionEnded(row) {
+      const v = row['date_reserved'] || row['Date'] || row['date time'];
+      if (!v) return false;
+      let start;
+      if (v instanceof Date) start = v.getTime();
+      else {
+        const m = String(v).trim().match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+        if (!m) return false;
+        start = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);
+      }
+      const end = start + formatDurationToMinutes(row['duration']) * 60000 + 3 * 3600000;
+      return end < Date.now();
+    }
+
     function parseStatus(row) {
       const rawStatus = String(row['status'] || row['Status'] || row['STATUS'] || '').trim().toUpperCase();
       const statusNum = Number(row['status'] || row['Status'] || row['STATUS']);
-      if (statusNum === 1 || rawStatus === 'PENDING') return 'PENDING';
-      if (statusNum === 2 || rawStatus === 'CONFIRMED') return 'CONFIRMED';
+      if (statusNum === 1 || rawStatus === 'PENDING') {
+        // حصة معلّقة (PENDING) انتهى وقتها ولم يتم تأكيدها = MISSED
+        return hasSessionEnded(row) ? 'MISSED' : 'PENDING';
+      }
+      if (statusNum === 2 || rawStatus === 'CONFIRMED') {
+        // حصة مدفوعة ومؤكدة (CONFIRMED) انتهى وقتها ولم يحضر لا المعلم ولا الطالب = MISSED (نسي الموظفون تحديثها)
+        if (Number(row['paid']) === 1 &&
+            Number(row['teacher_attended'] || 0) === 0 && Number(row['student_attended'] || 0) === 0 &&
+            hasSessionEnded(row)) return 'MISSED';
+        return 'CONFIRMED';
+      }
       if (statusNum === 4 || statusNum === 12 || rawStatus === 'REJECTED') return 'REJECTED'; // 12 = مرفوض إدارياً
       if (statusNum === 5 || rawStatus === 'STUD. CANCEL' || rawStatus === 'STUD.CANCEL') return 'STUD_CANCEL';
       if (statusNum === 8 || rawStatus === 'TEACH. CANCEL' || rawStatus === 'TEACH.CANCEL') return 'TEACH_CANCEL';
@@ -2381,6 +2455,107 @@
       } catch(e) {}
     }
 
+    // ===== سجل الفواتير الصادرة: نفس الفاتورة (نفس الطالب/الكورس/الحصص) تحتفظ بنفس الرقم عند إعادة الرفع =====
+    function makeIssueKey(inv) {
+      const dates = inv.sessions.map(x => x.date).sort().join(',');
+      return `${normalizeArabicText(inv.displayName)}|||${inv.course}|||${inv.duration}|||${inv.priceAfterDiscount}|||${dates}`;
+    }
+
+    function getLocalIssued() {
+      try { return JSON.parse(localStorage.getItem('kn_issued_invoices') || '{}'); } catch(e) { return {}; }
+    }
+
+    async function fetchIssuedInvoicesMap() {
+      const map = getLocalIssued();
+      try {
+        if (window.db && window.getDocsFunc && window.collectionFunc) {
+          const snap = await window.getDocsFunc(window.collectionFunc(window.db, "issued_invoices"));
+          snap.forEach((d) => { const r = d.data(); if (r && r.issueKey) map[r.issueKey] = r; });
+          try { localStorage.setItem('kn_issued_invoices', JSON.stringify(map)); } catch(e) {}
+        }
+      } catch(e) {}
+      return map;
+    }
+
+    async function saveIssuedInvoiceRecord(inv, remainingWalletCredit) {
+      const grossTotal = inv.priceAfterDiscount * inv.sessions.length;
+      const totalPaid = inv.creditBalance + inv.manualPaid;
+      const netDue = Math.max(0, grossTotal - totalPaid);
+      const rec = {
+        issueKey: makeIssueKey(inv),
+        invoiceNumber: inv.invoiceNumber,
+        displayName: inv.displayName,
+        course: inv.course,
+        sessionsCount: inv.sessions.length,
+        grossTotal,
+        creditBalance: inv.creditBalance,
+        manualPaid: inv.manualPaid,
+        netDue,
+        settled: netDue <= 0,
+        savedWalletAfterIssue: remainingWalletCredit,
+        updatedAt: new Date().toISOString()
+      };
+      try {
+        const all = getLocalIssued();
+        all[rec.issueKey] = rec;
+        localStorage.setItem('kn_issued_invoices', JSON.stringify(all));
+      } catch(e) {}
+      try {
+        if (window.db && window.setDocFunc && window.docRef) {
+          await window.setDocFunc(window.docRef(window.db, "issued_invoices", makeSafeDocId(rec.issueKey)), rec, { merge: true });
+        }
+      } catch(e) {}
+    }
+
+    async function renderIssuedInvoices() {
+      const wrap = document.getElementById('issuedTableWrap');
+      const sum = document.getElementById('issuedSummary');
+      const q = normalizeArabicText(document.getElementById('issuedSearch').value || '');
+      const f = document.getElementById('issuedFilter').value;
+      const map = await fetchIssuedInvoicesMap();
+      const all = Object.values(map).sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
+
+      const open = all.filter(r => !r.settled && Number(r.netDue) > 0);
+      const totalDue = open.reduce((t, r) => t + Number(r.netDue || 0), 0);
+      const owingStudents = new Set(open.map(r => normalizeArabicText(r.displayName))).size;
+      sum.innerHTML = `
+        <div class="is-box due">إجمالي المتبقي على الطلاب<b>${totalDue.toFixed(2)} ج.م</b></div>
+        <div class="is-box due">عدد الفواتير المفتوحة<b>${open.length}</b></div>
+        <div class="is-box due">عدد الطلاب المدينين<b>${owingStudents}</b></div>
+        <div class="is-box ok">فواتير مسددة<b>${all.length - open.length}</b></div>`;
+
+      let rows = all.filter(r => {
+        const isOpen = !r.settled && Number(r.netDue) > 0;
+        if (f === 'open' && !isOpen) return false;
+        if (f === 'settled' && isOpen) return false;
+        return !q || normalizeArabicText(r.displayName).includes(q) || normalizeArabicText(r.course).includes(q) || String(r.invoiceNumber).toLowerCase().includes(q);
+      });
+      // المفتوحة أولاً ثم الأكبر مبلغاً
+      rows.sort((a, b) => (Number(b.netDue) > 0) - (Number(a.netDue) > 0) || Number(b.netDue) - Number(a.netDue));
+
+      if (!rows.length) {
+        wrap.innerHTML = `<div class="empty-state"><h3>لا توجد فواتير</h3><p>${all.length ? 'لا توجد نتائج مطابقة.' : 'الفواتير التي تُصدرها (تحميل الصورة) ستظهر هنا تلقائياً.'}</p></div>`;
+        return;
+      }
+      wrap.innerHTML = `<table class="issued-table"><thead><tr>
+        <th>رقم الفاتورة</th><th>الطالب / الوالد</th><th>الكورس</th><th>تاريخ الإصدار</th><th>عدد الحصص</th><th>قيمة الفاتورة</th><th>المدفوع (رصيد + دفع)</th><th>المتبقي</th><th>الحالة</th>
+      </tr></thead><tbody>${rows.map(r => {
+        const isOpen = !r.settled && Number(r.netDue) > 0;
+        const paid = Number(r.creditBalance || 0) + Number(r.manualPaid || 0);
+        return `<tr class="${isOpen ? 'row-open' : ''}">
+          <td class="num">${r.invoiceNumber}</td>
+          <td>${cleanDisplayName(r.displayName)}</td>
+          <td>${r.course}</td>
+          <td class="num">${String(r.updatedAt || '').substring(0, 10)}</td>
+          <td>${r.sessionsCount}</td>
+          <td class="num">${Number(r.grossTotal).toFixed(2)}</td>
+          <td class="num">${paid.toFixed(2)}</td>
+          <td class="num" style="color:${isOpen ? '#991b1b' : '#166534'};">${Number(r.netDue).toFixed(2)}</td>
+          <td><span class="${isOpen ? 'status-unpaid' : 'status-paid'}">${isOpen ? 'غير مسددة' : 'مسددة ✓'}</span></td>
+        </tr>`;
+      }).join('')}</tbody></table>`;
+    }
+
     async function assignCloudInvoiceNumbers() {
       let nextNum = window.cloudNextInvoiceNum || 652;
       try {
@@ -2400,9 +2575,22 @@
         }
       } catch(e) {}
 
-      generatedInvoices.forEach((inv, i) => {
-        const seq = String(nextNum + i).padStart(4, '0');
-        inv.invoiceNumber = `INV-2026-KN-${inv.courseCode}-${seq}-01`;
+      const issuedMap = await fetchIssuedInvoicesMap();
+      let newCounter = 0;
+      generatedInvoices.forEach((inv) => {
+        const rec = issuedMap[makeIssueKey(inv)];
+        if (rec && rec.invoiceNumber) {
+          // فاتورة صادرة سابقاً لنفس الحصص: نفس الرقم + استرجاع الرصيد والمبلغ المدفوع المسجّل
+          inv.invoiceNumber = rec.invoiceNumber;
+          inv.creditBalance = Number(rec.creditBalance) || 0;
+          inv.manualPaid = Number(rec.manualPaid) || 0;
+          inv.savedWalletAfterIssue = rec.savedWalletAfterIssue;
+          inv.isIssued = true;
+        } else {
+          const seq = String(nextNum + newCounter).padStart(4, '0');
+          inv.invoiceNumber = `INV-2026-KN-${inv.courseCode}-${seq}-01`;
+          newCounter++;
+        }
       });
       renderInvoices();
     }
@@ -2460,6 +2648,7 @@
 
       inv.isIssued = true;
       inv.savedWalletAfterIssue = remainingWalletCredit;
+      await saveIssuedInvoiceRecord(inv, remainingWalletCredit);
       renderInvoices();
     }
 
