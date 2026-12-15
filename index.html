@@ -1541,7 +1541,7 @@
         const teacherAttended = Number(row['teacher_attended'] || 0);
         const studentAttended = Number(row['student_attended'] || 0);
 
-        const normLedgerKey = normalizeArabicText(`${displayName}|||${course}`);
+        const normLedgerKey = normalizeArabicText(displayName); // الرصيد على مستوى الطالب (ينتقل بين الكورسات)
         if (!studentCreditLedger[normLedgerKey]) {
           studentCreditLedger[normLedgerKey] = {
             canceledCredit: 0,
@@ -1562,14 +1562,14 @@
         const isStudentNoShow = (sStatus === 'NO_SHOW') || (teacherAttended === 1 && studentAttended === 0 && sStatus === 'CONFIRMED');
         const isTeacherAbsent = (sStatus === 'TEACH_ABSENT') || (teacherAttended === 0 && studentAttended === 1 && sStatus === 'CONFIRMED');
 
-        const isPureCancel = (sStatus === 'STUD_CANCEL' || sStatus === 'TEACH_CANCEL' || isTeacherAbsent) ||
+        const isPureCancel = (sStatus === 'STUD_CANCEL' || sStatus === 'TEACH_CANCEL' || isTeacherAbsent || (sStatus === 'REJECTED' && paid === 1)) ||
                              ((cancelTime !== '' && cancelTime !== '-' && cancelTime.toLowerCase() !== 'null') && sStatus !== 'MISSED' && sStatus !== 'REJECTED' && !isStudentNoShow) ||
                              ((isCanceledField !== '' && isCanceledField !== '0' && isCanceledField.toLowerCase() !== 'false') && sStatus !== 'MISSED' && sStatus !== 'REJECTED' && !isStudentNoShow);
 
-        if (paid === 1 && isPureCancel && !isStudentNoShow && sStatus !== 'REJECTED') {
+        if (paid === 1 && isPureCancel && !isStudentNoShow) {
           ledger.canceledCredit += sellingPrice;
           const reason = isTeacherAbsent ? 'غياب المعلم' : sStatus;
-          ledger.notes.push(`+ ${sellingPrice.toFixed(2)} ج.م (حصة مدفوعة ${currentDurationMins}د - ${reason})`);
+          ledger.notes.push(`[${course}] + ${sellingPrice.toFixed(2)} ج.م (حصة مدفوعة ${currentDurationMins}د - ${reason})`);
         }
 
         if (paid === 1 && sStatus === 'MISSED') {
@@ -1577,18 +1577,18 @@
             const remainingMins = originalMins - currentDurationMins;
             const remainingCredit = (remainingMins / originalMins) * sellingPrice;
             ledger.durationDiffCredit += remainingCredit;
-            ledger.notes.push(`+ ${remainingCredit.toFixed(2)} ج.م (باقي مدة MISSED: حضر ${currentDurationMins}د من ${originalMins}د)`);
+            ledger.notes.push(`[${course}] + ${remainingCredit.toFixed(2)} ج.م (باقي مدة MISSED: حضر ${currentDurationMins}د من ${originalMins}د)`);
           } else if (teacherAttended === 0 && studentAttended === 0) {
             ledger.canceledCredit += sellingPrice;
-            ledger.notes.push(`+ ${sellingPrice.toFixed(2)} ج.م (حصة MISSED كاملة لم تتم)`);
+            ledger.notes.push(`[${course}] + ${sellingPrice.toFixed(2)} ج.م (حصة MISSED كاملة لم تتم)`);
           } else if (currentDurationMins < originalMins && originalMins > 0) {
             const remainingMins = originalMins - currentDurationMins;
             const remainingCredit = (remainingMins / originalMins) * sellingPrice;
             ledger.durationDiffCredit += remainingCredit;
-            ledger.notes.push(`+ ${remainingCredit.toFixed(2)} ج.م (باقي مدة MISSED: ${remainingMins}د)`);
+            ledger.notes.push(`[${course}] + ${remainingCredit.toFixed(2)} ج.م (باقي مدة MISSED: ${remainingMins}د)`);
           } else {
             ledger.canceledCredit += sellingPrice;
-            ledger.notes.push(`+ ${sellingPrice.toFixed(2)} ج.م (حصة MISSED مدفوعة)`);
+            ledger.notes.push(`[${course}] + ${sellingPrice.toFixed(2)} ج.م (حصة MISSED مدفوعة)`);
           }
         }
 
@@ -1598,10 +1598,10 @@
           const actualMakeupValue = sellingPrice * ratio;
           if (isPureCancel || isInstituteSideMakeup || sStatus === 'MISSED') {
             ledger.canceledCredit += actualMakeupValue;
-            ledger.notes.push(`+ ${actualMakeupValue.toFixed(2)} ج.م (حصة Make-up لم تتم بسبب المعهد - لصالح الطالب)`);
+            ledger.notes.push(`[${course}] + ${actualMakeupValue.toFixed(2)} ج.م (حصة Make-up لم تتم بسبب المعهد - لصالح الطالب)`);
           } else {
             ledger.makeupUsed += actualMakeupValue;
-            ledger.notes.push(`- ${actualMakeupValue.toFixed(2)} ج.م (تعويض Make-up مدة ${currentDurationMins}د من أصل ${originalMins}د)`);
+            ledger.notes.push(`[${course}] - ${actualMakeupValue.toFixed(2)} ج.م (تعويض Make-up مدة ${currentDurationMins}د من أصل ${originalMins}د)`);
           }
         }
 
@@ -1610,7 +1610,7 @@
             const diffMins = originalMins - currentDurationMins;
             const diffCredit = (diffMins / originalMins) * sellingPrice;
             ledger.durationDiffCredit += diffCredit;
-            ledger.notes.push(`+ ${diffCredit.toFixed(2)} ج.م (فرق مدة حصة مدفوعة: ${originalMins}د ← ${currentDurationMins}د)`);
+            ledger.notes.push(`[${course}] + ${diffCredit.toFixed(2)} ج.م (فرق مدة حصة مدفوعة: ${originalMins}د ← ${currentDurationMins}د)`);
           }
         }
       });
@@ -1661,7 +1661,8 @@
 
         const normDisplay = normalizeArabicText(displayName);
         const groupKey = `${normDisplay}|||${course}|||${durationStr}|||${sellingPrice}`;
-        const normLedgerKey = normalizeArabicText(`${displayName}|||${course}`);
+        const normLedgerKey = normalizeArabicText(displayName);                 // مفتاح رصيد الحصص (الطالب كله)
+        const walletKey = normalizeArabicText(`${displayName}|||${course}`);   // مفتاح المحفظة المحفوظة (طالب + كورس)
 
         if (!groups[groupKey]) {
           const ledger = studentCreditLedger[normLedgerKey] || { canceledCredit: 0, makeupUsed: 0, durationDiffCredit: 0, notes: [] };
@@ -1671,11 +1672,11 @@
           // قراءة الرصيد المحفوظ مسبقاً في المحفظة لهذا الطالب/الكورس (أو على مستوى الطالب)
           let savedWalletCredit = 0;
           const notesList = [...ledger.notes];
-          if (walletsMap[normLedgerKey] && Number(walletsMap[normLedgerKey].savedCredit) > 0) {
-            savedWalletCredit = Number(walletsMap[normLedgerKey].savedCredit);
+          if (walletsMap[walletKey] && Number(walletsMap[walletKey].savedCredit) > 0) {
+            savedWalletCredit = Number(walletsMap[walletKey].savedCredit);
             notesList.unshift(`🏦 + ${savedWalletCredit.toFixed(2)} ج.م (رصيد مرحّل محفوظ في قاعدة البيانات من فاتورة سابقة)`);
             // استهلاك رصيد المحفظة مرة واحدة في هذه الفاتورة حتى لا يتكرر إذا تعددت الفئات
-            walletsMap[normLedgerKey] = { ...walletsMap[normLedgerKey], savedCredit: 0 };
+            walletsMap[walletKey] = { ...walletsMap[walletKey], savedCredit: 0 };
           } else {
             // البحث عن أي رصيد محفوظ للطالب في كورسات أخرى إن وجد
             const otherWalletKey = Object.keys(walletsMap).find(wk => walletsMap[wk].studentNormKey === normDisplay && Number(walletsMap[wk].savedCredit) > 0);
@@ -1870,7 +1871,7 @@
           cStat.paidCount += 1;
           cStat.paidAmount += sellingPrice;
 
-          if (isCanceledRow && !isStudentNoShow && sStatus !== 'REJECTED') {
+          if (isCanceledRow && !isStudentNoShow) {
             p.canceledSessionsCount += 1;
             cStat.canceledCount += 1;
             financialCategory = 'credit';
@@ -1948,14 +1949,13 @@
       const serializableProfiles = [];
       for (const p of Object.values(profilesMap)) {
         let fileAutoCredit = 0;
-        Object.keys(p.courses).forEach((cName) => {
-          const normLedgerKey = normalizeArabicText(`${p.displayName}|||${cName}`);
-          const ledger = ledgerSnapshot[normLedgerKey];
+        {
+          const ledger = ledgerSnapshot[normalizeArabicText(p.displayName)];
           if (ledger) {
             const netCancel = Math.max(0, ledger.canceledCredit - ledger.makeupUsed);
             fileAutoCredit += netCancel + ledger.durationDiffCredit;
           }
-        });
+        }
 
         let savedWalletCredit = 0;
         Object.values(freshWallets).forEach(w => {
