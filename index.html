@@ -804,6 +804,11 @@
         <div class="upload-sub">فحص الحضور، الإلغاءات المدفوعة، الخصومات 100%، وترحيل المحفظة المالية تلقائياً</div>
       </label>
 
+      <label class="option-toggle-row" title="الافتراضي: يُحسب رصيد كل طالب من بعد آخر فاتورة صدرت له (لأن ما قبلها تمت تسويته). التاريخ هنا يُطبَّق على الجميع، ويُؤخذ الأحدث بين التاريخ وآخر فاتورة.">
+        <span>📅 احسب أرصدة الإلغاء والتعويض من تاريخ (اختياري) — الافتراضي: من آخر فاتورة صدرت للطالب</span>
+        <input type="date" id="ledgerFromDate" onchange="if (rawRows.length) processCurrentDataWithCloud()" style="border:1px solid #cbd5e1; border-radius:6px; padding:2px 6px; font-weight:700;" />
+      </label>
+
       <label class="option-toggle-row" title="عند التفعيل يتم حساب مدد الحصص من ملف الـ Export المرفوع حالياً فقط دون الاعتماد على المدة المخزنة في قاعدة البيانات">
         <span>⏱ الاعتماد على مدة ملف الـ Export فقط (تجاهل المدة المخزنة في الداتابيز)</span>
         <input type="checkbox" id="useExportDurationOnly" onchange="handleDurationModeChange()" />
@@ -1404,16 +1409,18 @@
     }
 
     // هل انتهى وقت الحصة فعلاً؟ (موعد الحصة + مدتها + 3 ساعات هامش لاختلاف التوقيت) حتى لا تُعتبر الحصص القادمة MISSED
-    function hasSessionEnded(row) {
+    function sessionStartMs(row) {
       const v = row['date_reserved'] || row['Date'] || row['date time'];
-      if (!v) return false;
-      let start;
-      if (v instanceof Date) start = v.getTime();
-      else {
-        const m = String(v).trim().match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
-        if (!m) return false;
-        start = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);
-      }
+      if (!v) return null;
+      if (v instanceof Date) return v.getTime();
+      const m = String(v).trim().match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+      if (!m) return null;
+      return Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);
+    }
+
+    function hasSessionEnded(row) {
+      const start = sessionStartMs(row);
+      if (start === null) return false;
       const end = start + formatDurationToMinutes(row['duration']) * 60000 + 3 * 3600000;
       return end < Date.now();
     }
@@ -1519,6 +1526,22 @@
 
       const studentCreditLedger = {};
 
+      // نقطة بداية احتساب الرصيد لكل طالب: الأحدث بين (آخر فاتورة صدرت له) و(التاريخ المحدد يدوياً)
+      const issuedForCutoff = await fetchIssuedInvoicesMap();
+      const lastInvoiceMs = {};
+      Object.values(issuedForCutoff).forEach((r) => {
+        const k = normalizeArabicText(r.displayName);
+        const t = Date.parse(r.updatedAt);
+        if (!isNaN(t) && t > (lastInvoiceMs[k] || 0)) lastInvoiceMs[k] = t;
+      });
+      const dateInputVal = (document.getElementById('ledgerFromDate') || {}).value || '';
+      const manualFromMs = dateInputVal ? Date.parse(dateInputVal + 'T00:00:00Z') : 0;
+      const getLedgerCutoff = (name) => {
+        const inv = lastInvoiceMs[normalizeArabicText(name)] || 0;
+        if (!inv && !manualFromMs) return { ms: 0, src: '' };
+        return inv >= manualFromMs ? { ms: inv, src: 'آخر فاتورة صدرت للطالب' } : { ms: manualFromMs, src: 'التاريخ المحدد يدوياً' };
+      };
+
       rawRows.forEach((row) => {
         const course = String(row['Course'] || '').trim();
         if (!course || course.toLowerCase().includes('free classes')) return;
@@ -1527,6 +1550,13 @@
         const studentName = String(row['name'] || '').trim();
         const displayName = parentName !== '' ? parentName : studentName;
         if (!displayName) return;
+
+        // حصص قبل نقطة البداية تمت تسويتها سابقاً فلا تدخل في الرصيد
+        {
+          const cut = getLedgerCutoff(displayName);
+          const st = sessionStartMs(row);
+          if (cut.ms && st !== null && st < cut.ms) return;
+        }
 
         const paid = Number(row['paid']);
         const discountVal = parseFloat(row['discount_value'] || 0);
@@ -1685,6 +1715,11 @@
               notesList.unshift(`🏦 + ${savedWalletCredit.toFixed(2)} ج.م (رصيد محفظة الطالب المرحّل من قاعدة البيانات)`);
               walletsMap[otherWalletKey] = { ...walletsMap[otherWalletKey], savedCredit: 0 };
             }
+          }
+
+          {
+            const cut = getLedgerCutoff(displayName);
+            if (cut.ms) notesList.unshift(`📅 الرصيد محسوب للحصص من ${new Date(cut.ms).toISOString().substring(0, 10)} (${cut.src})`);
           }
 
           if (studentCreditLedger[normLedgerKey]) {
@@ -2493,6 +2528,7 @@
         netDue,
         settled: netDue <= 0,
         savedWalletAfterIssue: remainingWalletCredit,
+        snapshot: JSON.parse(JSON.stringify(inv)), // نسخة كاملة من الفاتورة لإعادة فتحها وتعديلها لاحقاً
         updatedAt: new Date().toISOString()
       };
       try {
@@ -2505,6 +2541,32 @@
           await window.setDocFunc(window.docRef(window.db, "issued_invoices", makeSafeDocId(rec.issueKey)), rec, { merge: true });
         }
       } catch(e) {}
+    }
+
+    // إعادة فتح فاتورة صادرة سابقاً بنفس رقمها في صفحة الفواتير للتعديل أو إدخال المبلغ المدفوع
+    // mode: latest = آخر حالة محفوظة | unpaid = نسخة غير مدفوعة (المدفوع = 0) | payfull = تسديد كامل المتبقي
+    function openIssuedInvoice(rowIndex, mode) {
+      const rec = (window.__issuedRows || [])[rowIndex];
+      if (!rec || !rec.snapshot) return;
+      let inv = generatedInvoices.find(x => x.invoiceNumber === rec.invoiceNumber);
+      if (!inv) {
+        inv = JSON.parse(JSON.stringify(rec.snapshot));
+        inv.id = generatedInvoices.length; // id لازم يساوي مكان الفاتورة في المصفوفة
+        generatedInvoices.push(inv);
+      }
+      inv.invoiceNumber = rec.invoiceNumber;
+      inv.isIssued = true;
+      inv.savedWalletAfterIssue = rec.savedWalletAfterIssue;
+      const gross = inv.priceAfterDiscount * inv.sessions.length;
+      if (mode === 'unpaid') inv.manualPaid = 0;
+      else if (mode === 'payfull') inv.manualPaid = Math.max(0, gross - inv.creditBalance);
+      else inv.manualPaid = Number(rec.manualPaid) || 0;
+
+      switchTab('invoices');
+      document.getElementById('searchInput').value = '';
+      renderInvoices();
+      const card = document.getElementById(`inv-card-${inv.id}`);
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
     async function renderIssuedInvoices() {
@@ -2537,9 +2599,10 @@
         wrap.innerHTML = `<div class="empty-state"><h3>لا توجد فواتير</h3><p>${all.length ? 'لا توجد نتائج مطابقة.' : 'الفواتير التي تُصدرها (تحميل الصورة) ستظهر هنا تلقائياً.'}</p></div>`;
         return;
       }
+      window.__issuedRows = rows;
       wrap.innerHTML = `<table class="issued-table"><thead><tr>
-        <th>رقم الفاتورة</th><th>الطالب / الوالد</th><th>الكورس</th><th>تاريخ الإصدار</th><th>عدد الحصص</th><th>قيمة الفاتورة</th><th>المدفوع (رصيد + دفع)</th><th>المتبقي</th><th>الحالة</th>
-      </tr></thead><tbody>${rows.map(r => {
+        <th>رقم الفاتورة</th><th>الطالب / الوالد</th><th>الكورس</th><th>تاريخ الإصدار</th><th>عدد الحصص</th><th>قيمة الفاتورة</th><th>المدفوع (رصيد + دفع)</th><th>المتبقي</th><th>الحالة</th><th>إجراءات</th>
+      </tr></thead><tbody>${rows.map((r, ri) => {
         const isOpen = !r.settled && Number(r.netDue) > 0;
         const paid = Number(r.creditBalance || 0) + Number(r.manualPaid || 0);
         return `<tr class="${isOpen ? 'row-open' : ''}">
@@ -2552,6 +2615,9 @@
           <td class="num">${paid.toFixed(2)}</td>
           <td class="num" style="color:${isOpen ? '#991b1b' : '#166534'};">${Number(r.netDue).toFixed(2)}</td>
           <td><span class="${isOpen ? 'status-unpaid' : 'status-paid'}">${isOpen ? 'غير مسددة' : 'مسددة ✓'}</span></td>
+          <td style="white-space:nowrap;">${!r.snapshot ? '<span style="color:#94a3b8;" title="فاتورة سُجّلت قبل إضافة هذه الميزة">—</span>' : (isOpen
+            ? `<button class="btn btn-outline" onclick="openIssuedInvoice(${ri},'latest')">🧾 فتح الفاتورة</button> <button class="btn btn-primary" onclick="openIssuedInvoice(${ri},'payfull')">✅ تسديد كامل</button>`
+            : `<button class="btn btn-primary" onclick="openIssuedInvoice(${ri},'latest')">🧾 فتح (مدفوعة)</button> <button class="btn btn-outline" onclick="openIssuedInvoice(${ri},'unpaid')">فتح (غير مدفوعة)</button>`)}</td>
         </tr>`;
       }).join('')}</tbody></table>`;
     }
@@ -2770,7 +2836,25 @@
       const card = document.getElementById(`inv-card-${idx}`);
       const inputs = card.querySelectorAll('input');
       inputs.forEach(inp => { inp.style.border = 'none'; inp.style.background = 'transparent'; });
-      const canvas = await html2canvas(card, { scale: 3, backgroundColor: '#ffffff', useCORS: true });
+      // نفس الشكل على كل الأجهزة: نصدّر البطاقة بعرض ثابت يطابق شكل الموبايل، ونضبط سطر اسم المعهد ليبقى في سطر واحد
+      const EXPORT_WIDTH = 440;
+      const canvas = await html2canvas(card, {
+        scale: 3,
+        backgroundColor: '#ffffff',
+        useCORS: true,
+        onclone: (doc) => {
+          const c = doc.getElementById(`inv-card-${idx}`);
+          if (!c) return;
+          c.style.width = EXPORT_WIDTH + 'px';
+          c.style.maxWidth = EXPORT_WIDTH + 'px';
+          const f = c.querySelector('.inv-footer-note');
+          if (f) {
+            f.style.whiteSpace = 'nowrap';
+            let fs = parseFloat(doc.defaultView.getComputedStyle(f).fontSize) || 11.5;
+            while (f.scrollWidth > f.clientWidth && fs > 7) { fs -= 0.25; f.style.fontSize = fs + 'px'; }
+          }
+        }
+      });
       inputs.forEach(inp => { inp.style.border = ''; inp.style.background = ''; });
       
       const link = document.createElement('a');
